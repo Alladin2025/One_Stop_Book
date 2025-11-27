@@ -1,0 +1,63 @@
+# Snyk (https://snyk.io) policy file
+# One Stop Book Security Configuration
+
+version: v1.25.0
+
+# Ignore specific vulnerabilities
+# Use this sparingly and only after careful review
+ignore: {}
+
+# Patch rules
+patch: {}
+
+# Language-specific settings
+language-settings:
+  node:
+    # Exclude development dependencies from production scans
+    dev-dependencies: false
+  
+  golang:
+    # Include indirect dependencies
+    include-indirect: true
+
+# Fail conditions
+# Set severity threshold for CI/CD
+failThreshold: high
+
+# Exclude directories from scanning
+exclude:
+  # Node modules
+  - node_modules/
+  - Frontend/node_modules/
+  
+  # Build outputs
+  - Frontend/build/
+  - Frontend/dist/
+  - Backend/*/bin/
+  - Backend/*/obj/
+  
+  # Test coverage
+  - Frontend/coverage/
+  - Backend/*/coverage/
+  
+  # Temporary files
+  - tmp/
+  - temp/
+  - '*.tmp'
+  
+  # Documentation
+  - docs/
+  - '*.md'
+  
+  # Git
+  - .git/
+  - .github/
+
+# Organization settings
+org: one-stop-book
+
+# Project grouping
+project-tags:
+  - application:one-stop-book
+  - environment:production
+  - team:devops

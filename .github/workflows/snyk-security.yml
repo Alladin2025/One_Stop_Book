@@ -1,0 +1,216 @@
+name: Snyk Security Scan
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    # Run daily at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  snyk-frontend:
+    name: Snyk Frontend Scan
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: Frontend/package-lock.json
+      
+      - name: Install dependencies
+        run: |
+          cd Frontend
+          npm ci
+      
+      - name: Run Snyk to check for vulnerabilities
+        uses: snyk/actions/node@master
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: test
+          args: --severity-threshold=high --file=Frontend/package.json --json-file-output=snyk-frontend.json
+      
+      - name: Upload Snyk results
+        uses: actions/upload-artifact@v3
+        with:
+          name: snyk-frontend-results
+          path: snyk-frontend.json
+      
+      - name: Monitor Frontend on Snyk
+        uses: snyk/actions/node@master
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: monitor
+          args: --project-name=One-Stop-Book-Frontend --file=Frontend/package.json
+
+  snyk-backend:
+    name: Snyk Backend Scan
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [auth-service, booking-service, facility-service, api-gateway]
+      fail-fast: false
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Setup Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.21'
+          cache: true
+          cache-dependency-path: Backend/${{ matrix.service }}/go.sum
+      
+      - name: Run Snyk to check for vulnerabilities
+        uses: snyk/actions/golang@master
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: test
+          args: --severity-threshold=high --file=Backend/${{ matrix.service }}/go.mod --json-file-output=snyk-${{ matrix.service }}.json
+      
+      - name: Upload Snyk results
+        uses: actions/upload-artifact@v3
+        with:
+          name: snyk-${{ matrix.service }}-results
+          path: snyk-${{ matrix.service }}.json
+      
+      - name: Monitor Backend Service on Snyk
+        uses: snyk/actions/golang@master
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: monitor
+          args: --project-name=One-Stop-Book-${{ matrix.service }} --file=Backend/${{ matrix.service }}/go.mod
+
+  snyk-container:
+    name: Snyk Container Scan
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [auth-service, booking-service, facility-service, api-gateway]
+      fail-fast: false
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Build Docker image
+        run: |
+          cd Backend/${{ matrix.service }}
+          docker build -t ${{ matrix.service }}:${{ github.sha }} .
+      
+      - name: Run Snyk to check Docker image
+        uses: snyk/actions/docker@master
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          image: ${{ matrix.service }}:${{ github.sha }}
+          args: --file=Backend/${{ matrix.service }}/Dockerfile --severity-threshold=high --json-file-output=snyk-container-${{ matrix.service }}.json
+      
+      - name: Upload Snyk container results
+        uses: actions/upload-artifact@v3
+        with:
+          name: snyk-container-${{ matrix.service }}-results
+          path: snyk-container-${{ matrix.service }}.json
+      
+      - name: Monitor Container on Snyk
+        uses: snyk/actions/docker@master
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          image: ${{ matrix.service }}:${{ github.sha }}
+          args: --file=Backend/${{ matrix.service }}/Dockerfile
+
+  snyk-iac:
+    name: Snyk IaC Scan
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Run Snyk IaC test
+        uses: snyk/actions/iac@master
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          file: Backend/docker-compose.yml
+          args: --severity-threshold=high --json-file-output=snyk-iac.json
+      
+      - name: Upload Snyk IaC results
+        uses: actions/upload-artifact@v3
+        with:
+          name: snyk-iac-results
+          path: snyk-iac.json
+
+  snyk-code:
+    name: Snyk Code Analysis
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Run Snyk Code test
+        uses: snyk/actions@master
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: code test
+          args: --severity-threshold=high --json-file-output=snyk-code.json
+      
+      - name: Upload Snyk Code results
+        uses: actions/upload-artifact@v3
+        with:
+          name: snyk-code-results
+          path: snyk-code.json
+
+  generate-report:
+    name: Generate Security Report
+    runs-on: ubuntu-latest
+    needs: [snyk-frontend, snyk-backend, snyk-container, snyk-iac, snyk-code]
+    if: always()
+    
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v3
+      
+      - name: Generate summary
+        run: |
+          echo "# 🔒 Snyk Security Scan Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Scan Date:** $(date)" >> $GITHUB_STEP_SUMMARY
+          echo "**Branch:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "## Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Component | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Frontend | ${{ needs.snyk-frontend.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Backend | ${{ needs.snyk-backend.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Containers | ${{ needs.snyk-container.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Infrastructure | ${{ needs.snyk-iac.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Code Analysis | ${{ needs.snyk-code.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "View detailed results at: https://app.snyk.io/" >> $GITHUB_STEP_SUMMARY
