@@ -1,0 +1,124 @@
+syntax = "proto3";
+
+package proto;
+
+option go_package = "github.com/ground-booking/proto";
+
+// Booking Service
+service BookingService {
+  // Booking operations
+  rpc CreateBooking(CreateBookingRequest) returns (BookingResponse);
+  rpc GetBooking(GetBookingRequest) returns (BookingResponse);
+  rpc GetUserBookings(GetUserBookingsRequest) returns (GetUserBookingsResponse);
+  rpc GetFacilityBookings(GetFacilityBookingsRequest) returns (GetFacilityBookingsResponse);
+  rpc GetAllBookings(GetAllBookingsRequest) returns (GetAllBookingsResponse);
+  rpc UpdateBookingStatus(UpdateBookingStatusRequest) returns (BookingResponse);
+  rpc CancelBooking(CancelBookingRequest) returns (BookingResponse);
+  rpc DeleteBooking(DeleteBookingRequest) returns (DeleteBookingResponse);
+  
+  // Availability check
+  rpc CheckAvailability(CheckAvailabilityRequest) returns (CheckAvailabilityResponse);
+}
+
+message Booking {
+  uint32 id = 1;
+  uint32 user_id = 2;
+  uint32 facility_id = 3;
+  string booking_date = 4;
+  string start_time = 5;
+  string end_time = 6;
+  string purpose = 7;
+  string status = 8;
+  string user_name = 9;
+  string user_email = 10;
+  string facility_name = 11;
+  string facility_type = 12;
+  string created_at = 13;
+  string updated_at = 14;
+}
+
+message CreateBookingRequest {
+  uint32 user_id = 1;
+  uint32 facility_id = 2;
+  string booking_date = 3;
+  string start_time = 4;
+  string end_time = 5;
+  string purpose = 6;
+}
+
+message BookingResponse {
+  bool success = 1;
+  string message = 2;
+  Booking booking = 3;
+}
+
+message GetBookingRequest {
+  uint32 id = 1;
+}
+
+message GetUserBookingsRequest {
+  uint32 user_id = 1;
+  string status = 2;
+}
+
+message GetUserBookingsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Booking bookings = 3;
+}
+
+message GetFacilityBookingsRequest {
+  uint32 facility_id = 1;
+  string date = 2;
+}
+
+message GetFacilityBookingsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Booking bookings = 3;
+}
+
+message GetAllBookingsRequest {
+  string status = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message GetAllBookingsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Booking bookings = 3;
+  int32 total = 4;
+}
+
+message UpdateBookingStatusRequest {
+  uint32 id = 1;
+  string status = 2;
+}
+
+message CancelBookingRequest {
+  uint32 id = 1;
+  uint32 user_id = 2;
+}
+
+message DeleteBookingRequest {
+  uint32 id = 1;
+}
+
+message DeleteBookingResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message CheckAvailabilityRequest {
+  uint32 facility_id = 1;
+  string booking_date = 2;
+  string start_time = 3;
+  string end_time = 4;
+}
+
+message CheckAvailabilityResponse {
+  bool available = 1;
+  string message = 2;
+  repeated Booking conflicting_bookings = 3;
+}

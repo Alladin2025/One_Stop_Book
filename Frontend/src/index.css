@@ -1,0 +1,110 @@
+/* src/index.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Importing Poppins font from Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* FullCalendar custom styling */
+.fullcalendar-wrapper .fc {
+  font-family: 'Poppins', sans-serif;
+}
+
+.fullcalendar-wrapper .fc-button {
+  background-color: #4f46e5;
+  border-color: #4f46e5;
+  text-transform: capitalize;
+}
+
+.fullcalendar-wrapper .fc-button:hover {
+  background-color: #4338ca;
+  border-color: #4338ca;
+}
+
+.fullcalendar-wrapper .fc-button:disabled {
+  background-color: #9ca3af;
+  border-color: #9ca3af;
+}
+
+.fullcalendar-wrapper .fc-event {
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.fullcalendar-wrapper .fc-daygrid-day:hover {
+  background-color: #f3f4f6;
+  cursor: pointer;
+}
+
+/* Enhanced Calendar Styles */
+.enhanced-calendar .fc-header-toolbar {
+  margin-bottom: 1rem !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border-radius: 12px !important;
+  padding: 1rem !important;
+}
+
+.enhanced-calendar .fc-toolbar-title {
+  color: white !important;
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+}
+
+.enhanced-calendar .fc-button {
+  background: rgba(255,255,255,0.2) !important;
+  border: 1px solid rgba(255,255,255,0.3) !important;
+  color: white !important;
+  border-radius: 8px !important;
+  padding: 0.5rem 1rem !important;
+  font-weight: 500 !important;
+  transition: all 0.3s ease !important;
+}
+
+.enhanced-calendar .fc-button:hover {
+  background: rgba(255,255,255,0.3) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2) !important;
+}
+
+.enhanced-calendar .fc-button-primary:not(:disabled):active,
+.enhanced-calendar .fc-button-primary:not(:disabled).fc-button-active {
+  background: rgba(255,255,255,0.4) !important;
+  border-color: rgba(255,255,255,0.5) !important;
+}
+
+.enhanced-calendar .fc-daygrid-day {
+  transition: all 0.2s ease !important;
+}
+
+.enhanced-calendar .fc-daygrid-day:hover {
+  background: rgba(102, 126, 234, 0.05) !important;
+}
+
+.enhanced-calendar .fc-day-today {
+  background: rgba(102, 126, 234, 0.1) !important;
+}
+
+.enhanced-calendar .fc-event {
+  border-radius: 6px !important;
+  border: none !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+  font-weight: 500 !important;
+}
+
+.enhanced-calendar .fc-daygrid-event {
+  margin: 1px !important;
+}
+
+.enhanced-calendar .fc-col-header-cell {
+  background: rgba(102, 126, 234, 0.05) !important;
+  border-color: rgba(102, 126, 234, 0.1) !important;
+  font-weight: 600 !important;
+  color: #4f46e5 !important;
+}
+
+.enhanced-calendar .fc-scrollgrid {
+  border: 1px solid rgba(102, 126, 234, 0.1) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}

@@ -1,0 +1,128 @@
+syntax = "proto3";
+
+package proto;
+
+option go_package = "github.com/ground-booking/proto";
+
+// Auth Service
+service AuthService {
+  // User authentication
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  
+  // User management
+  rpc GetUserByID(GetUserRequest) returns (UserResponse);
+  rpc GetUserByEmail(GetUserByEmailRequest) returns (UserResponse);
+  rpc UpdateUser(UpdateUserRequest) returns (UserResponse);
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
+  
+  // Admin operations
+  rpc GetAllUsers(GetAllUsersRequest) returns (GetAllUsersResponse);
+  rpc UpdateUserRole(UpdateUserRoleRequest) returns (UserResponse);
+  
+  // Token validation
+  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+}
+
+message User {
+  uint32 id = 1;
+  string name = 2;
+  string email = 3;
+  string role = 4;
+  string college = 5;
+  string department = 6;
+  string student_id = 7;
+  string phone = 8;
+  string created_at = 9;
+  string updated_at = 10;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  bool success = 1;
+  string message = 2;
+  string token = 3;
+  User user = 4;
+}
+
+message RegisterRequest {
+  string name = 1;
+  string email = 2;
+  string password = 3;
+  string college = 4;
+  string department = 5;
+  string student_id = 6;
+  string phone = 7;
+}
+
+message RegisterResponse {
+  bool success = 1;
+  string message = 2;
+  string token = 3;
+  User user = 4;
+}
+
+message GetUserRequest {
+  uint32 id = 1;
+}
+
+message GetUserByEmailRequest {
+  string email = 1;
+}
+
+message UserResponse {
+  bool success = 1;
+  string message = 2;
+  User user = 3;
+}
+
+message UpdateUserRequest {
+  uint32 id = 1;
+  string name = 2;
+  string email = 3;
+  string college = 4;
+  string department = 5;
+  string student_id = 6;
+  string phone = 7;
+}
+
+message DeleteUserRequest {
+  uint32 id = 1;
+}
+
+message DeleteUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetAllUsersRequest {
+  int32 page = 1;
+  int32 limit = 2;
+}
+
+message GetAllUsersResponse {
+  bool success = 1;
+  string message = 2;
+  repeated User users = 3;
+  int32 total = 4;
+}
+
+message UpdateUserRoleRequest {
+  uint32 id = 1;
+  string role = 2;
+}
+
+message ValidateTokenRequest {
+  string token = 1;
+}
+
+message ValidateTokenResponse {
+  bool valid = 1;
+  uint32 user_id = 2;
+  string email = 3;
+  string role = 4;
+}

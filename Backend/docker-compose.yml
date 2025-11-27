@@ -1,0 +1,185 @@
+version: '3.8'
+
+services:
+  # Consul for Service Discovery
+  consul:
+    image: hashicorp/consul:1.17
+    container_name: consul
+    command: agent -server -ui -bootstrap-expect=1 -client=0.0.0.0
+    environment:
+      CONSUL_BIND_INTERFACE: eth0
+    ports:
+      - "8500:8500"  # HTTP API and UI
+      - "8600:8600/udp"  # DNS
+    networks:
+      - ground_booking_network
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: ground_booking_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ground_booking
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ground_booking"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks:
+      - ground_booking_network
+
+  # Auth Service
+  auth-service:
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
+    container_name: auth-service
+    environment:
+      PORT: 8081
+      GRPC_PORT: 9081
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: ground_booking
+      JWT_SECRET: your-secret-key-change-in-production-2024
+      JWT_EXPIRATION: 24
+      ENVIRONMENT: development
+      CONSUL_HOST: consul
+      CONSUL_PORT: 8500
+      SERVICE_NAME: auth-service
+      SERVICE_ID: auth-service-1
+      SERVICE_IP: auth-service
+    ports:
+      - "8081:8081"  # REST API
+      - "9081:9081"  # gRPC
+    depends_on:
+      postgres:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+    networks:
+      - ground_booking_network
+    restart: unless-stopped
+
+  # Facility Service
+  facility-service:
+    build:
+      context: .
+      dockerfile: facility-service/Dockerfile
+    container_name: facility-service
+    environment:
+      PORT: 8082
+      GRPC_PORT: 9082
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: ground_booking
+      JWT_SECRET: your-secret-key-change-in-production-2024
+      ENVIRONMENT: development
+      CONSUL_HOST: consul
+      CONSUL_PORT: 8500
+      SERVICE_NAME: facility-service
+      SERVICE_ID: facility-service-1
+      SERVICE_IP: facility-service
+    ports:
+      - "8082:8082"  # REST API
+      - "9082:9082"  # gRPC
+    depends_on:
+      postgres:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+    networks:
+      - ground_booking_network
+    restart: unless-stopped
+
+  # Booking Service
+  booking-service:
+    build:
+      context: .
+      dockerfile: booking-service/Dockerfile
+    container_name: booking-service
+    environment:
+      PORT: 8083
+      GRPC_PORT: 9083
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: ground_booking
+      JWT_SECRET: your-secret-key-change-in-production-2024
+      ENVIRONMENT: development
+      CONSUL_HOST: consul
+      CONSUL_PORT: 8500
+      SERVICE_NAME: booking-service
+      SERVICE_ID: booking-service-1
+      SERVICE_IP: booking-service
+      # Email Configuration
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-onboarding@resend.dev}
+      ADMIN_NOTIFICATION_EMAIL: ${ADMIN_NOTIFICATION_EMAIL:-admin@example.com}
+      RESEND_ENABLED: ${RESEND_ENABLED:-false}
+    ports:
+      - "8083:8083"  # REST API
+      - "9083:9083"  # gRPC
+    depends_on:
+      postgres:
+        condition: service_healthy
+      consul:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      facility-service:
+        condition: service_started
+    networks:
+      - ground_booking_network
+    restart: unless-stopped
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: api-gateway
+    environment:
+      PORT: 8080
+      CONSUL_HOST: consul
+      CONSUL_PORT: 8500
+      AUTH_SERVICE_URL: http://auth-service:8081
+      FACILITY_SERVICE_URL: http://facility-service:8082
+      BOOKING_SERVICE_URL: http://booking-service:8083
+    ports:
+      - "8000:8080"
+    depends_on:
+      consul:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      facility-service:
+        condition: service_started
+      booking-service:
+        condition: service_started
+    networks:
+      - ground_booking_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  ground_booking_network:
+    driver: bridge

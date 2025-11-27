@@ -1,0 +1,41 @@
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Binaries
+#main
+# auth-service
+# facility-service
+# booking-service
+# api-gateway
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+*.env.local
+
+# Dependencies
+vendor/
+
+# Database
+*.db
+*.sqlite
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Go
+go.sum

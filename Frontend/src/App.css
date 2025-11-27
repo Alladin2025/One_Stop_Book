@@ -1,0 +1,51 @@
+/* src/App.css */
+body {
+    /* Set Poppins as the primary font as used across all HTML files */
+    font-family: 'Poppins', sans-serif !important;
+}
+
+/* Base background for auth pages (Login/Register) */
+.auth-background {
+    background-color: #f8fafc;
+}
+
+/* Gradient class used for Hero/Auth sections across all pages */
+.hero-gradient,
+.login-gradient,
+.register-gradient,
+.booking-gradient,
+.history-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Shared card hover effect used across multiple pages */
+.card-hover {
+    transition: all 0.3s ease;
+}
+.card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* General transition class */
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+/* FullCalendar specific styles from booking.html */
+.fc-daygrid-event {
+    cursor: pointer;
+}
+
+/* Custom styles from uploaded:style.css - mostly overridden by Tailwind/inline styles but included for completeness */
+.card {
+	max-width: 620px;
+	margin: 0 auto;
+	padding: 16px;
+	border: 1px solid lightgray;
+	border-radius: 16px;
+}
+
+.card p:last-child {
+	margin-bottom: 0;
+}

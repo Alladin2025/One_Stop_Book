@@ -1,0 +1,149 @@
+syntax = "proto3";
+
+package proto;
+
+option go_package = "github.com/ground-booking/proto";
+
+// Facility Service
+service FacilityService {
+  // Facility operations
+  rpc GetFacility(GetFacilityRequest) returns (FacilityResponse);
+  rpc GetAllFacilities(GetAllFacilitiesRequest) returns (GetAllFacilitiesResponse);
+  rpc CreateFacility(CreateFacilityRequest) returns (FacilityResponse);
+  rpc UpdateFacility(UpdateFacilityRequest) returns (FacilityResponse);
+  rpc DeleteFacility(DeleteFacilityRequest) returns (DeleteFacilityResponse);
+  rpc UpdateFacilityAvailability(UpdateAvailabilityRequest) returns (FacilityResponse);
+  
+  // Maintenance operations
+  rpc CreateMaintenance(CreateMaintenanceRequest) returns (MaintenanceResponse);
+  rpc GetMaintenanceSchedule(GetMaintenanceRequest) returns (GetMaintenanceResponse);
+  rpc UpdateMaintenance(UpdateMaintenanceRequest) returns (MaintenanceResponse);
+  rpc DeleteMaintenance(DeleteMaintenanceRequest) returns (DeleteMaintenanceResponse);
+}
+
+message Facility {
+  uint32 id = 1;
+  string name = 2;
+  string type = 3;
+  string location = 4;
+  string college = 5;
+  string open_time = 6;
+  string close_time = 7;
+  string image_url = 8;
+  string description = 9;
+  bool is_available = 10;
+  string status = 11;
+  string created_at = 12;
+  string updated_at = 13;
+}
+
+message Maintenance {
+  uint32 id = 1;
+  uint32 facility_id = 2;
+  string start_date = 3;
+  string end_date = 4;
+  string description = 5;
+  string status = 6;
+  string created_at = 7;
+  string updated_at = 8;
+}
+
+message GetFacilityRequest {
+  uint32 id = 1;
+}
+
+message FacilityResponse {
+  bool success = 1;
+  string message = 2;
+  Facility facility = 3;
+}
+
+message GetAllFacilitiesRequest {
+  string type = 1;
+  string college = 2;
+  bool available_only = 3;
+}
+
+message GetAllFacilitiesResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Facility facilities = 3;
+}
+
+message CreateFacilityRequest {
+  string name = 1;
+  string type = 2;
+  string location = 3;
+  string college = 4;
+  string open_time = 5;
+  string close_time = 6;
+  string image_url = 7;
+  string description = 8;
+}
+
+message UpdateFacilityRequest {
+  uint32 id = 1;
+  string name = 2;
+  string type = 3;
+  string location = 4;
+  string college = 5;
+  string open_time = 6;
+  string close_time = 7;
+  string image_url = 8;
+  string description = 9;
+  string status = 10;
+}
+
+message DeleteFacilityRequest {
+  uint32 id = 1;
+}
+
+message DeleteFacilityResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message UpdateAvailabilityRequest {
+  uint32 id = 1;
+  bool is_available = 2;
+}
+
+message CreateMaintenanceRequest {
+  uint32 facility_id = 1;
+  string start_date = 2;
+  string end_date = 3;
+  string description = 4;
+}
+
+message MaintenanceResponse {
+  bool success = 1;
+  string message = 2;
+  Maintenance maintenance = 3;
+}
+
+message GetMaintenanceRequest {
+  uint32 facility_id = 1;
+}
+
+message GetMaintenanceResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Maintenance schedules = 3;
+}
+
+message UpdateMaintenanceRequest {
+  uint32 id = 1;
+  string start_date = 2;
+  string end_date = 3;
+  string description = 4;
+  string status = 5;
+}
+
+message DeleteMaintenanceRequest {
+  uint32 id = 1;
+}
+
+message DeleteMaintenanceResponse {
+  bool success = 1;
+  string message = 2;
+}

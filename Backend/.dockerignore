@@ -1,0 +1,26 @@
+# Ignore git files
+.git
+.gitignore
+
+# Ignore node modules
+node-backend/node_modules
+
+# Ignore documentation
+*.md
+!README.md
+
+# Ignore shell scripts
+*.sh
+*.ps1
+
+# Ignore env files
+.env
+.env.local
+
+# Ignore test files
+*_test.go
+
+# Don't ignore go files
+!**/*.go
+!**/go.mod
+!**/go.sum

@@ -1,0 +1,341 @@
+/* Time Slot Picker Styles */
+
+.time-slot-picker {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Picker Header */
+.picker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.picker-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 4px 0;
+}
+
+.picker-date {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+/* Availability Summary */
+.availability-summary {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.summary-item {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.summary-item.available-count {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.summary-item.booked-count {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.summary-item.pending-count {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Picker Filter */
+.picker-filter {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.filter-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: #374151;
+  user-select: none;
+}
+
+.filter-checkbox input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #4f46e5;
+}
+
+/* Loading State */
+.picker-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 20px;
+  color: #6b7280;
+}
+
+.spinner-small {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #4f46e5;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* Error State */
+.picker-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #991b1b;
+  margin-bottom: 20px;
+}
+
+.picker-error svg {
+  flex-shrink: 0;
+}
+
+/* Empty State */
+.picker-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #9ca3af;
+}
+
+.picker-empty p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* Time Slots Grid */
+.time-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Time Slot Card */
+.time-slot-card {
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.time-slot-card.available {
+  border-color: #10b981;
+  background: #f0fdf4;
+  cursor: pointer;
+}
+
+.time-slot-card.available:hover {
+  background: #dcfce7;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+}
+
+.time-slot-card.booked {
+  border-color: #ef4444;
+  background: #fef2f2;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.time-slot-card.pending {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.time-slot-card.past {
+  border-color: #d1d5db;
+  background: #f9fafb;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.time-slot-card.selected {
+  border-color: #4f46e5;
+  background: #eef2ff;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+
+.time-slot-card.selected:hover {
+  background: #e0e7ff;
+}
+
+/* Slot Icon */
+.slot-icon {
+  font-size: 1.5rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: white;
+}
+
+.time-slot-card.available .slot-icon {
+  background: #10b981;
+  color: white;
+}
+
+.time-slot-card.booked .slot-icon {
+  background: #ef4444;
+  color: white;
+}
+
+.time-slot-card.pending .slot-icon {
+  background: #f59e0b;
+  color: white;
+}
+
+.time-slot-card.selected .slot-icon {
+  background: #4f46e5;
+  color: white;
+}
+
+/* Slot Time */
+.slot-time {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+  text-align: center;
+}
+
+/* Slot Status */
+.slot-status {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: center;
+  color: #6b7280;
+}
+
+.time-slot-card.available .slot-status {
+  color: #065f46;
+}
+
+.time-slot-card.booked .slot-status {
+  color: #991b1b;
+}
+
+.time-slot-card.pending .slot-status {
+  color: #92400e;
+}
+
+.time-slot-card.selected .slot-status {
+  color: #3730a3;
+}
+
+/* Picker Info */
+.picker-info {
+  margin-top: 16px;
+  padding: 12px;
+  background: #f9fafb;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.picker-info p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .time-slot-picker {
+    padding: 16px;
+  }
+
+  .picker-header {
+    flex-direction: column;
+  }
+
+  .availability-summary {
+    width: 100%;
+  }
+
+  .time-slots-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+
+  .time-slot-card {
+    padding: 12px;
+  }
+
+  .slot-icon {
+    font-size: 1.25rem;
+    width: 36px;
+    height: 36px;
+  }
+
+  .slot-time {
+    font-size: 0.875rem;
+  }
+
+  .slot-status {
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .time-slots-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .time-slot-card {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+  }
+
+  .slot-icon {
+    order: -1;
+  }
+
+  .slot-time {
+    flex: 1;
+    text-align: left;
+    margin-left: 12px;
+  }
+
+  .slot-status {
+    text-align: right;
+  }
+}
