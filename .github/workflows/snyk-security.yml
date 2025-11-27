@@ -41,7 +41,7 @@ jobs:
           args: --severity-threshold=high --file=Frontend/package.json --json-file-output=snyk-frontend.json
       
       - name: Upload Snyk results
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: snyk-frontend-results
           path: snyk-frontend.json
@@ -84,7 +84,7 @@ jobs:
           args: --severity-threshold=high --file=Backend/${{ matrix.service }}/go.mod --json-file-output=snyk-${{ matrix.service }}.json
       
       - name: Upload Snyk results
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: snyk-${{ matrix.service }}-results
           path: snyk-${{ matrix.service }}.json
@@ -125,7 +125,7 @@ jobs:
           args: --file=Backend/${{ matrix.service }}/Dockerfile --severity-threshold=high --json-file-output=snyk-container-${{ matrix.service }}.json
       
       - name: Upload Snyk container results
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: snyk-container-${{ matrix.service }}-results
           path: snyk-container-${{ matrix.service }}.json
@@ -157,7 +157,7 @@ jobs:
           args: --severity-threshold=high --json-file-output=snyk-iac.json
       
       - name: Upload Snyk IaC results
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: snyk-iac-results
           path: snyk-iac.json
@@ -180,7 +180,7 @@ jobs:
           args: --severity-threshold=high --json-file-output=snyk-code.json
       
       - name: Upload Snyk Code results
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: snyk-code-results
           path: snyk-code.json
@@ -193,7 +193,7 @@ jobs:
     
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
       
       - name: Generate summary
         run: |
