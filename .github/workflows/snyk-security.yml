@@ -112,8 +112,8 @@ jobs:
       
       - name: Build Docker image
         run: |
-          cd Backend/${{ matrix.service }}
-          docker build -t ${{ matrix.service }}:${{ github.sha }} .
+          cd Backend
+          docker build -f ${{ matrix.service }}/Dockerfile -t ${{ matrix.service }}:${{ github.sha }} .
       
       - name: Run Snyk to check Docker image
         uses: snyk/actions/docker@master
