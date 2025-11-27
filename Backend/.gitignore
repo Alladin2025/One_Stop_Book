@@ -38,4 +38,4 @@ vendor/
 Thumbs.db
 
 # Go
-go.sum
+# go.sum should be committed to ensure reproducible builds
