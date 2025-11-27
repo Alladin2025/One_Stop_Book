@@ -12,10 +12,7 @@ COPY api-gateway/ ./api-gateway/
 
 WORKDIR /build/api-gateway
 
-# Download dependencies with toolchain locked to local version
-RUN GOTOOLCHAIN=local go mod download
-
-# Build the application
+# Build the application (go build will download dependencies automatically)
 RUN CGO_ENABLED=0 GOOS=linux GOTOOLCHAIN=local go build -a -installsuffix cgo -o main .
 
 # Final stage
