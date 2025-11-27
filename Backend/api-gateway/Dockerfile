@@ -12,7 +12,10 @@ COPY api-gateway/ ./api-gateway/
 
 WORKDIR /build/api-gateway
 
-# Build the application (go build will download dependencies automatically)
+# Download dependencies
+RUN GOTOOLCHAIN=local go mod download
+
+# Build the application
 RUN CGO_ENABLED=0 GOOS=linux GOTOOLCHAIN=local go build -a -installsuffix cgo -o main .
 
 # Final stage
