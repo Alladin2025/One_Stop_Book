@@ -1,0 +1,8 @@
+mode: set
+github.com/ground-booking/shared/utils/response.go:17.88,23.2 1 0
+github.com/ground-booking/shared/utils/response.go:26.68,32.2 2 0
+github.com/ground-booking/shared/utils/validator.go:9.39,12.2 2 1
+github.com/ground-booking/shared/utils/validator.go:15.55,16.23 1 1
+github.com/ground-booking/shared/utils/validator.go:16.23,18.3 1 1
+github.com/ground-booking/shared/utils/validator.go:19.2,19.17 1 1
+github.com/ground-booking/shared/utils/validator.go:23.38,25.2 1 1

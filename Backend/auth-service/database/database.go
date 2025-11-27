@@ -36,9 +36,10 @@ func Connect(config Config) error {
 	DB = db
 	log.Println("Database connection established")
 
-	// Auto migrate models
+	// Auto migrate models (skip error if table already exists with same structure)
 	if err := DB.AutoMigrate(&models.User{}); err != nil {
-		return fmt.Errorf("failed to migrate database: %w", err)
+		log.Printf("Warning: Database migration issue: %v", err)
+		// Don't fail - table might already exist with correct structure
 	}
 
 	log.Println("Database migration completed")

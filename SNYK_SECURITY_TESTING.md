@@ -140,7 +140,7 @@ snyk monitor --project-name="API-Gateway"
 
 #### Build and Test Images
 ```powershell
-cd Backend
+cd Backend.
 
 # Test Auth Service Image
 docker build -t auth-service:test ./auth-service
