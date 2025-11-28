@@ -130,13 +130,12 @@ func (suite *FacilityIntegrationTestSuite) TestGetFacilityTypes() {
 // TestCreateFacility tests facility creation
 func (suite *FacilityIntegrationTestSuite) TestCreateFacility() {
 	facilityData := map[string]interface{}{
-		"name":           "Test Basketball Court",
-		"type":           "Basketball Court",
-		"description":    "Test description",
-		"capacity":       20,
-		"location":       "Test Building",
-		"price_per_hour": 50.0,
-		"is_available":   true,
+		"name":         "Test Basketball Court",
+		"type":         "Basketball Court",
+		"description":  "Test description",
+		"capacity":     20,
+		"location":     "Test Building",
+		"is_available": true,
 	}
 
 	body, _ := json.Marshal(facilityData)
@@ -164,13 +163,12 @@ func (suite *FacilityIntegrationTestSuite) TestCreateFacility() {
 func (suite *FacilityIntegrationTestSuite) TestGetFacilityByID() {
 	// Create a test facility first
 	facility := models.Facility{
-		Name:         "Test Tennis Court",
-		Type:         "Tennis Courts",
-		Description:  "Test description",
-		Capacity:     4,
-		Location:     "Test Location",
-		PricePerHour: 40.0,
-		IsAvailable:  true,
+		Name:        "Test Tennis Court",
+		Type:        "Tennis Courts",
+		Description: "Test description",
+		Capacity:    4,
+		Location:    "Test Location",
+		IsAvailable: true,
 	}
 	database.GetDB().Create(&facility)
 
@@ -230,18 +228,17 @@ func (suite *FacilityIntegrationTestSuite) TestFacilityAvailability() {
 func (suite *FacilityIntegrationTestSuite) TestUpdateFacility() {
 	// Create test facility
 	facility := models.Facility{
-		Name:         "Test Update Facility",
-		Type:         "Football Field",
-		Capacity:     30,
-		PricePerHour: 75.0,
-		IsAvailable:  true,
+		Name:        "Test Update Facility",
+		Type:        "Football Field",
+		Capacity:    30,
+		IsAvailable: true,
 	}
 	database.GetDB().Create(&facility)
 
 	updateData := map[string]interface{}{
-		"name":           "Updated Facility Name",
-		"price_per_hour": 80.0,
-		"is_available":   false,
+		"name":         "Updated Facility Name",
+		"capacity":     40,
+		"is_available": false,
 	}
 
 	body, _ := json.Marshal(updateData)
@@ -258,7 +255,7 @@ func (suite *FacilityIntegrationTestSuite) TestUpdateFacility() {
 
 	if w.Code == http.StatusOK {
 		assert.Equal(suite.T(), "Updated Facility Name", updatedFacility.Name)
-		assert.Equal(suite.T(), 80.0, updatedFacility.PricePerHour)
+		assert.Equal(suite.T(), 40, updatedFacility.Capacity)
 		assert.False(suite.T(), updatedFacility.IsAvailable)
 	}
 }
@@ -267,11 +264,10 @@ func (suite *FacilityIntegrationTestSuite) TestUpdateFacility() {
 func (suite *FacilityIntegrationTestSuite) TestDeleteFacility() {
 	// Create test facility
 	facility := models.Facility{
-		Name:         "Test Delete Facility",
-		Type:         "Swimming Pool",
-		Capacity:     50,
-		PricePerHour: 100.0,
-		IsAvailable:  true,
+		Name:        "Test Delete Facility",
+		Type:        "Swimming Pool",
+		Capacity:    50,
+		IsAvailable: true,
 	}
 	database.GetDB().Create(&facility)
 
@@ -307,13 +303,12 @@ func (suite *FacilityIntegrationTestSuite) TestEndToEndFacilityFlow() {
 
 	// Step 3: Create new facility (as admin)
 	facilityData := map[string]interface{}{
-		"name":           "Test E2E Facility",
-		"type":           "Basketball Court",
-		"description":    "E2E test facility",
-		"capacity":       25,
-		"location":       "E2E Building",
-		"price_per_hour": 60.0,
-		"is_available":   true,
+		"name":         "Test E2E Facility",
+		"type":         "Basketball Court",
+		"description":  "E2E test facility",
+		"capacity":     25,
+		"location":     "E2E Building",
+		"is_available": true,
 	}
 
 	body, _ := json.Marshal(facilityData)
