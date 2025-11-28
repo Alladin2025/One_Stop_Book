@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -172,7 +173,7 @@ func (suite *FacilityIntegrationTestSuite) TestGetFacilityByID() {
 	}
 	database.GetDB().Create(&facility)
 
-	req, _ := http.NewRequest("GET", "/api/v1/facilities/"+string(rune(facility.ID)), nil)
+	req, _ := http.NewRequest("GET", "/api/v1/facilities/"+strconv.Itoa(int(facility.ID)), nil)
 	w := httptest.NewRecorder()
 	suite.router.ServeHTTP(w, req)
 
@@ -242,7 +243,7 @@ func (suite *FacilityIntegrationTestSuite) TestUpdateFacility() {
 	}
 
 	body, _ := json.Marshal(updateData)
-	req, _ := http.NewRequest("PUT", "/api/v1/facilities/"+string(rune(facility.ID)), bytes.NewBuffer(body))
+	req, _ := http.NewRequest("PUT", "/api/v1/facilities/"+strconv.Itoa(int(facility.ID)), bytes.NewBuffer(body))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+suite.adminToken)
 
@@ -271,7 +272,7 @@ func (suite *FacilityIntegrationTestSuite) TestDeleteFacility() {
 	}
 	database.GetDB().Create(&facility)
 
-	req, _ := http.NewRequest("DELETE", "/api/v1/facilities/"+string(rune(facility.ID)), nil)
+	req, _ := http.NewRequest("DELETE", "/api/v1/facilities/"+strconv.Itoa(int(facility.ID)), nil)
 	req.Header.Set("Authorization", "Bearer "+suite.adminToken)
 
 	w := httptest.NewRecorder()
