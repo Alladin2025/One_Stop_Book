@@ -178,12 +178,12 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v2
       
-      - name: Tidy Go Modules
+      - name: Download Go Dependencies
         run: |
-          cd Backend/auth-service && GOTOOLCHAIN=local go mod tidy
-          cd ../facility-service && GOTOOLCHAIN=local go mod tidy
-          cd ../booking-service && GOTOOLCHAIN=local go mod tidy
-          cd ../shared && GOTOOLCHAIN=local go mod tidy
+          cd Backend/auth-service && GOTOOLCHAIN=local go mod download
+          cd ../facility-service && GOTOOLCHAIN=local go mod download
+          cd ../booking-service && GOTOOLCHAIN=local go mod download
+          cd ../shared && GOTOOLCHAIN=local go mod download
       
       - name: Start Services
         run: |

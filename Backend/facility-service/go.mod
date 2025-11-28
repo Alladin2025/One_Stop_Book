@@ -2,8 +2,6 @@ module facility-service
 
 go 1.23
 
-toolchain go1.24.5
-
 require (
 	github.com/gin-gonic/gin v1.9.1
 	github.com/ground-booking/proto v0.0.0
