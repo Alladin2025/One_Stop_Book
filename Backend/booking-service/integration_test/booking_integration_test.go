@@ -204,7 +204,7 @@ func (suite *BookingIntegrationTestSuite) TestCreateBookingConflict() {
 
 	// Should fail with conflict
 	if w.Code != http.StatusCreated {
-		assert.Contains(suite.T(), w.Body.String(), "conflict", "already booked")
+		assert.Contains(suite.T(), w.Body.String(), "booked")
 	}
 }
 
@@ -444,7 +444,7 @@ func (suite *BookingIntegrationTestSuite) TestEndToEndBookingFlow() {
 		bookingID := uint(data["id"].(float64))
 
 		// Step 3: Get booking details
-		req, _ = http.NewRequest("GET", "/api/v1/bookings/"+string(rune(bookingID)), nil)
+		req, _ = http.NewRequest("GET", "/api/v1/bookings/"+strconv.Itoa(int(bookingID)), nil)
 		req.Header.Set("Authorization", "Bearer "+suite.userToken)
 		w = httptest.NewRecorder()
 		suite.router.ServeHTTP(w, req)
@@ -458,7 +458,7 @@ func (suite *BookingIntegrationTestSuite) TestEndToEndBookingFlow() {
 		assert.Equal(suite.T(), http.StatusOK, w.Code)
 
 		// Step 5: Cancel booking
-		req, _ = http.NewRequest("DELETE", "/api/v1/bookings/"+string(rune(bookingID)), nil)
+		req, _ = http.NewRequest("DELETE", "/api/v1/bookings/"+strconv.Itoa(int(bookingID)), nil)
 		req.Header.Set("Authorization", "Bearer "+suite.userToken)
 		w = httptest.NewRecorder()
 		suite.router.ServeHTTP(w, req)
