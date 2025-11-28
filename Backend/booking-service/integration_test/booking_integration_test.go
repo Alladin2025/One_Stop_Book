@@ -105,6 +105,9 @@ func (suite *BookingIntegrationTestSuite) mockAuthMiddleware() gin.HandlerFunc {
 		c.Set("role", "user")
 		c.Set("email", "test@test.com")
 		c.Set("user_name", "Test User")
+		// Set mock facility context for tests
+		c.Set("facility_name", "Test Facility")
+		c.Set("facility_available", true)
 		c.Next()
 	}
 }

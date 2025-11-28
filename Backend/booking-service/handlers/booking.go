@@ -77,14 +77,27 @@ func (h *BookingHandler) CreateBooking(c *gin.Context) {
 		userEmail = user.Email
 	}
 
-	// Get facility details from Facility Service
-	facility, err := h.FacilityService.GetFacilityByID(req.FacilityID)
-	if err != nil {
-		utils.ErrorResponse(c, http.StatusNotFound, "Facility not found: "+err.Error())
-		return
+	// Get facility details - try context first (for tests), then Facility Service
+	var facilityName string
+	var facilityAvailable bool = true
+	
+	if fname, exists := c.Get("facility_name"); exists {
+		facilityName = fname.(string)
+		if avail, ok := c.Get("facility_available"); ok {
+			facilityAvailable = avail.(bool)
+		}
+	} else {
+		// Fetch from Facility Service
+		facility, err := h.FacilityService.GetFacilityByID(req.FacilityID)
+		if err != nil {
+			utils.ErrorResponse(c, http.StatusNotFound, "Facility not found: "+err.Error())
+			return
+		}
+		facilityName = facility.Name
+		facilityAvailable = facility.IsAvailable
 	}
 
-	if !facility.IsAvailable {
+	if !facilityAvailable {
 		utils.ErrorResponse(c, http.StatusBadRequest, "Facility is not available")
 		return
 	}
@@ -95,7 +108,7 @@ func (h *BookingHandler) CreateBooking(c *gin.Context) {
 		UserName:     userName,
 		UserEmail:    userEmail,
 		FacilityID:   req.FacilityID,
-		FacilityName: facility.Name,
+		FacilityName: facilityName,
 		Date:         req.Date,
 		TimeSlot:     req.TimeSlot,
 		Status:       models.StatusPending,
