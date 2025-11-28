@@ -91,7 +91,7 @@ Write-Host "✓ Dependencies updated" -ForegroundColor Green
 # Step 5: Build Docker images
 Write-Host ""
 Write-Host "[5/6] Building Docker images..." -ForegroundColor Yellow
-docker-compose build
+docker compose build
 if ($LASTEXITCODE -ne 0) {
     Write-Host "❌ Docker build failed!" -ForegroundColor Red
     exit 1
@@ -101,7 +101,7 @@ Write-Host "✓ Docker images built" -ForegroundColor Green
 # Step 6: Start services
 Write-Host ""
 Write-Host "[6/6] Starting services..." -ForegroundColor Yellow
-docker-compose up -d
+docker compose up -d
 if ($LASTEXITCODE -ne 0) {
     Write-Host "❌ Failed to start services!" -ForegroundColor Red
     exit 1
@@ -119,7 +119,7 @@ Write-Host ""
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "Service Status" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
-docker-compose ps
+docker compose ps
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Cyan
@@ -135,7 +135,7 @@ Write-Host "  • Booking Service:  http://localhost:8083 (REST) / :9083 (gRPC)"
 Write-Host ""
 Write-Host "Next Steps:" -ForegroundColor White
 Write-Host "  1. Check Consul UI for service registration" -ForegroundColor Gray
-Write-Host "  2. View logs: docker-compose logs -f" -ForegroundColor Gray
+Write-Host "  2. View logs: docker compose logs -f" -ForegroundColor Gray
 Write-Host "  3. Test endpoints using the API Gateway" -ForegroundColor Gray
 Write-Host ""
 Write-Host "Read GRPC_CONSUL_MIGRATION.md for detailed documentation" -ForegroundColor Yellow

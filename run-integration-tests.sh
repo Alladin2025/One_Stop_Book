@@ -59,7 +59,7 @@ echo "Checking if services are running..."
 if ! docker ps | grep -q "ground_booking_postgres"; then
     echo "Starting backend services..."
     cd Backend
-    docker-compose up -d
+    docker compose up -d
     echo "Waiting for services to be ready..."
     sleep 30
     cd ..
@@ -159,7 +159,7 @@ fi
 
 echo ""
 echo "Generating frontend coverage report..."
-npm test -- --coverage --watchAll=false --coverageReporters=html --coverageReporters=text
+npm test -- --testPathPattern=integration --coverage --watchAll=false --coverageReporters=html --coverageReporters=text --silent
 echo "Frontend coverage report: Frontend/coverage/index.html"
 
 cd ..

@@ -53,7 +53,7 @@ $postgresRunning = docker ps | Select-String "ground_booking_postgres"
 if (-not $postgresRunning) {
     Write-Host "Starting backend services..."
     Set-Location Backend
-    docker-compose up -d
+    docker compose up -d
     Write-Host "Waiting for services to be ready..."
     Start-Sleep -Seconds 30
     Set-Location ..
@@ -160,7 +160,7 @@ Write-Host "Running React Integration Tests..."
 
 # Run tests with coverage
 $env:CI = "true"
-npm test -- --testPathPattern=integration --coverage --watchAll=false
+npm test -- --testPathPattern=integration --coverage --watchAll=false --silent
 
 if ($LASTEXITCODE -eq 0) {
     Write-Host "✓ Frontend integration tests passed" -ForegroundColor Green
