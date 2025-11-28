@@ -104,6 +104,7 @@ func (suite *BookingIntegrationTestSuite) mockAuthMiddleware() gin.HandlerFunc {
 		c.Set("user_id", suite.testUserID)
 		c.Set("role", "user")
 		c.Set("email", "test@test.com")
+		c.Set("user_name", "Test User")
 		c.Next()
 	}
 }

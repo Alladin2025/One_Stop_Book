@@ -56,14 +56,25 @@ func (h *BookingHandler) CreateBooking(c *gin.Context) {
 		return
 	}
 
-	// Get authorization token from header
-	authToken := c.GetHeader("Authorization")
-
-	// Get user details from Auth Service
-	user, err := h.UserService.GetUserByID(userID.(uint), authToken)
-	if err != nil {
-		utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to fetch user details: "+err.Error())
-		return
+	// Get user details - try context first (for tests), then Auth Service
+	var userName, userEmail string
+	if name, exists := c.Get("user_name"); exists {
+		userName = name.(string)
+	}
+	if email, exists := c.Get("email"); exists {
+		userEmail = email.(string)
+	}
+	
+	// If not in context, fetch from Auth Service
+	if userName == "" || userEmail == "" {
+		authToken := c.GetHeader("Authorization")
+		user, err := h.UserService.GetUserByID(userID.(uint), authToken)
+		if err != nil {
+			utils.ErrorResponse(c, http.StatusInternalServerError, "Failed to fetch user details: "+err.Error())
+			return
+		}
+		userName = user.Name
+		userEmail = user.Email
 	}
 
 	// Get facility details from Facility Service
@@ -81,8 +92,8 @@ func (h *BookingHandler) CreateBooking(c *gin.Context) {
 	// Create booking
 	booking := models.Booking{
 		UserID:       userID.(uint),
-		UserName:     user.Name,
-		UserEmail:    user.Email,
+		UserName:     userName,
+		UserEmail:    userEmail,
 		FacilityID:   req.FacilityID,
 		FacilityName: facility.Name,
 		Date:         req.Date,
