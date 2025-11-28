@@ -169,7 +169,7 @@ jobs:
       - name: Start Services
         run: |
           cd Backend
-          docker-compose up -d
+          docker compose up -d
           sleep 30
       
       - name: Check Service Health
@@ -185,7 +185,7 @@ jobs:
         if: always()
         run: |
           cd Backend
-          docker-compose down -v
+          docker compose down -v
       
       - name: Archive E2E Results
         if: always()
