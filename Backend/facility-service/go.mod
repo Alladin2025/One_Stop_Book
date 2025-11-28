@@ -7,6 +7,7 @@ require (
 	github.com/ground-booking/proto v0.0.0
 	github.com/ground-booking/shared v0.0.0
 	github.com/hashicorp/consul/api v1.28.2
+	github.com/stretchr/testify v1.11.1
 	google.golang.org/grpc v1.68.0
 	google.golang.org/protobuf v1.36.1
 	gorm.io/driver/postgres v1.5.7
