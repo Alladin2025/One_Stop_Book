@@ -5,6 +5,7 @@ go 1.23
 require (
 	github.com/gin-gonic/gin v1.9.1
 	github.com/ground-booking/proto v0.0.0
+	github.com/ground-booking/shared v0.0.0
 	github.com/hashicorp/consul/api v1.28.2
 	google.golang.org/grpc v1.68.0
 	google.golang.org/protobuf v1.36.1
