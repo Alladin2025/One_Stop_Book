@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
 	"time"
 
@@ -35,12 +36,18 @@ type BookingIntegrationTestSuite struct {
 // SetupSuite runs once before all tests
 func (suite *BookingIntegrationTestSuite) SetupSuite() {
 	gin.SetMode(gin.TestMode)
+	
+	port := os.Getenv("DB_PORT")
+	if port == "" {
+		port = "5432" // Default to 5432 for CI/CD
+	}
+	
 	err := database.Connect(database.Config{
 		Host:     "localhost",
-		Port:     "5433",
+		Port:     port,
 		User:     "postgres",
 		Password: "postgres",
-		DBName:   "ground_booking",
+		DBName:   "ground_booking_test",
 	})
 	if err != nil {
 		suite.T().Fatalf("Failed to connect to database: %v", err)
