@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"testing"
 	"time"
 
@@ -167,7 +168,6 @@ func (suite *BookingIntegrationTestSuite) TestCreateBookingConflict() {
 		Date:         tomorrow,
 		TimeSlot:     "10:00 - 11:00",
 		Status:       models.StatusConfirmed,
-		TotalPrice:   50.0,
 	}
 	database.GetDB().Create(&booking1)
 
@@ -260,7 +260,6 @@ func (suite *BookingIntegrationTestSuite) TestUpdateBooking() {
 		Date:         tomorrow,
 		TimeSlot:     "14:00 - 15:00",
 		Status:       models.StatusPending,
-		TotalPrice:   50.0,
 	}
 	database.GetDB().Create(&booking)
 
@@ -272,7 +271,7 @@ func (suite *BookingIntegrationTestSuite) TestUpdateBooking() {
 	}
 
 	body, _ := json.Marshal(updateData)
-	req, _ := http.NewRequest("PUT", "/api/v1/bookings/"+string(rune(booking.ID)), bytes.NewBuffer(body))
+	req, _ := http.NewRequest("PUT", "/api/v1/bookings/"+strconv.Itoa(int(booking.ID)), bytes.NewBuffer(body))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+suite.userToken)
 
@@ -302,7 +301,6 @@ func (suite *BookingIntegrationTestSuite) TestUpdateBookingStatus() {
 		Date:         tomorrow,
 		TimeSlot:     "16:00 - 17:00",
 		Status:       models.StatusPending,
-		TotalPrice:   50.0,
 	}
 	database.GetDB().Create(&booking)
 
@@ -312,7 +310,7 @@ func (suite *BookingIntegrationTestSuite) TestUpdateBookingStatus() {
 	}
 
 	body, _ := json.Marshal(statusData)
-	req, _ := http.NewRequest("PATCH", "/api/v1/bookings/"+string(rune(booking.ID))+"/status", bytes.NewBuffer(body))
+	req, _ := http.NewRequest("PATCH", "/api/v1/bookings/"+strconv.Itoa(int(booking.ID))+"/status", bytes.NewBuffer(body))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+suite.adminToken)
 
@@ -341,11 +339,10 @@ func (suite *BookingIntegrationTestSuite) TestCancelBooking() {
 		Date:         tomorrow,
 		TimeSlot:     "17:00 - 18:00",
 		Status:       models.StatusPending,
-		TotalPrice:   50.0,
 	}
 	database.GetDB().Create(&booking)
 
-	req, _ := http.NewRequest("DELETE", "/api/v1/bookings/"+string(rune(booking.ID)), nil)
+	req, _ := http.NewRequest("DELETE", "/api/v1/bookings/"+strconv.Itoa(int(booking.ID)), nil)
 	req.Header.Set("Authorization", "Bearer "+suite.userToken)
 
 	w := httptest.NewRecorder()
