@@ -97,10 +97,22 @@ func (suite *BookingIntegrationTestSuite) generateAdminToken() string {
 	return "admin-test-token"
 }
 
+// mockAuthMiddleware sets user context for testing without real JWT validation
+func (suite *BookingIntegrationTestSuite) mockAuthMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		// Set mock user context
+		c.Set("user_id", suite.testUserID)
+		c.Set("role", "user")
+		c.Set("email", "test@test.com")
+		c.Next()
+	}
+}
+
 // setupRoutes configures the test routes
 func (suite *BookingIntegrationTestSuite) setupRoutes() {
 	api := suite.router.Group("/api/v1")
-	// Skip authentication middleware for integration tests
+	// Use mock auth middleware for integration tests
+	api.Use(suite.mockAuthMiddleware())
 	{
 		bookings := api.Group("/bookings")
 		{
@@ -361,7 +373,7 @@ func (suite *BookingIntegrationTestSuite) TestGetCalendarBookings() {
 	startDate := time.Now().Format("2006-01-02")
 	endDate := time.Now().AddDate(0, 1, 0).Format("2006-01-02")
 
-	req, _ := http.NewRequest("GET", "/api/v1/bookings/calendar?start_date="+startDate+"&end_date="+endDate, nil)
+	req, _ := http.NewRequest("GET", "/api/v1/bookings/calendar?facility_id=1&start_date="+startDate+"&end_date="+endDate, nil)
 	req.Header.Set("Authorization", "Bearer "+suite.userToken)
 
 	w := httptest.NewRecorder()
@@ -380,7 +392,7 @@ func (suite *BookingIntegrationTestSuite) TestGetBookingStatistics() {
 	startDate := time.Now().AddDate(0, -1, 0).Format("2006-01-02")
 	endDate := time.Now().AddDate(0, 1, 0).Format("2006-01-02")
 
-	req, _ := http.NewRequest("GET", "/api/v1/bookings/statistics?start_date="+startDate+"&end_date="+endDate+"&period=month", nil)
+	req, _ := http.NewRequest("GET", "/api/v1/bookings/statistics?facility_id=1&start_date="+startDate+"&end_date="+endDate+"&period=month", nil)
 	req.Header.Set("Authorization", "Bearer "+suite.userToken)
 
 	w := httptest.NewRecorder()
