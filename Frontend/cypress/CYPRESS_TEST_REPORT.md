@@ -17,7 +17,10 @@ This report documents comprehensive end-to-end (E2E) testing conducted on the Gr
 - **Coverage Areas:** 15+ pages and components
 - **Test Execution:** Automated via Cypress
 - **Video Recording:** Enabled 
-- **Screenshot Capture:** On failure 
+- **Screenshot Capture:** On failure
+
+![Cypress Test Execution Overview](screenshots/photo_2025-12-05%2021.28.03.jpeg)
+*Figure 1: Cypress test suite execution showing all test specs in the test runner interface* 
 
 ---
 
@@ -39,6 +42,9 @@ This report documents comprehensive end-to-end (E2E) testing conducted on the Gr
 **Test Count:** 60+ tests  
 **Coverage:** Public pages, user pages, admin pages, navigation, route protection
 
+![All Pages Test Suite Results](screenshots/photo_2025-12-05%2021.28.07.jpeg)
+*Figure 2: All Pages test suite execution showing comprehensive page testing results*
+
 ### 2. User Flows Test Suite (`user_flows.cy.js`)
 **Purpose:** Complete user journey testing  
 **Test Count:** 25+ tests  
@@ -54,6 +60,9 @@ This report documents comprehensive end-to-end (E2E) testing conducted on the Gr
 ## Detailed Test Coverage
 
 ### Public Pages (Unauthenticated)
+
+![Public Pages Test Execution](screenshots/photo_2025-12-05%2021.28.20.jpeg)
+*Figure 3: Testing of public pages including Home, Grounds, Login, and Register pages*
 
 #### Home Page (8 tests)
 - **Hero Section Display**
@@ -140,6 +149,9 @@ This report documents comprehensive end-to-end (E2E) testing conducted on the Gr
 
 ### User Pages (Protected - Authenticated Users)
 
+![User Pages Test Results](screenshots/photo_2025-12-05%2021.29.39.jpeg)
+*Figure 4: Protected user pages testing including Booking, Profile, and History pages*
+
 #### Booking Page (5 tests)
 - **Page Load**
   - Requires authentication (redirects if not logged in)
@@ -210,6 +222,9 @@ This report documents comprehensive end-to-end (E2E) testing conducted on the Gr
 
 ### Admin Pages (Protected - Admin Role Only)
 
+![Admin Pages Test Execution](screenshots/photo_2025-12-05%2021.29.42.jpeg)
+*Figure 5: Admin dashboard and management pages test execution results*
+
 #### Admin Dashboard (8 tests)
 - **Stats Display**
   - Dashboard overview heading
@@ -278,6 +293,9 @@ This report documents comprehensive end-to-end (E2E) testing conducted on the Gr
 ---
 
 ## Security & Route Protection Testing
+
+![Route Protection Test Results](screenshots/photo_2025-12-05%2021.29.44.jpeg)
+*Figure 6: Security and route protection testing validating authentication and authorization*
 
 ### Authentication Tests (3 tests)
 - **Unauthenticated Access**
@@ -729,6 +747,9 @@ The Cypress E2E testing suite for the Ground Booking System provides **comprehen
 - **Test Specs:** 3 comprehensive test files
 - **Pass Rate:** 100%
 - **Coverage:** All major features and pages
+
+![Complete Test Suite Summary](screenshots/photo_2025-12-05%2021.29.47.jpeg)
+*Figure 7: Final test execution summary showing all passing tests and comprehensive coverage*
 
 ### Sign-Off
 **Testing Status:** APPROVED  
