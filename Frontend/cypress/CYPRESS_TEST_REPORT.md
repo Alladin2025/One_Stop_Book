@@ -3,8 +3,6 @@
 
 **Project:** One-Stop Ground Booking System  
 **Testing Framework:** Cypress 13.x  
-**Report Date:** December 5, 2025  
-**Tested By:** Yonten Kinley Tenzin  
 **Environment:** Development (http://localhost:3000)
 
 ---
