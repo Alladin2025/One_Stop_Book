@@ -13,23 +13,23 @@ NC='\033[0m' # No Color
 
 # Check if Docker is installed
 if ! command -v docker &> /dev/null; then
-    echo -e "${RED}❌ Docker is not installed. Please install Docker first.${NC}"
+    echo -e "${RED}Docker is not installed. Please install Docker first.${NC}"
     exit 1
 fi
 
 if ! command -v docker-compose &> /dev/null; then
-    echo -e "${RED}❌ Docker Compose is not installed. Please install Docker Compose first.${NC}"
+    echo -e "${RED}Docker Compose is not installed. Please install Docker Compose first.${NC}"
     exit 1
 fi
 
-echo -e "${GREEN}✅ Docker is installed${NC}"
+echo -e "${GREEN} Docker is installed${NC}"
 
 # Check if Go is installed (optional, for local development)
 if command -v go &> /dev/null; then
     GO_VERSION=$(go version)
-    echo -e "${GREEN}✅ Go is installed: ${GO_VERSION}${NC}"
+    echo -e "${GREEN} Go is installed: ${GO_VERSION}${NC}"
 else
-    echo -e "${YELLOW}⚠️  Go is not installed (required for local development only)${NC}"
+    echo -e "${YELLOW}  Go is not installed (required for local development only)${NC}"
 fi
 
 # Create .env files if they don't exist
@@ -39,9 +39,9 @@ echo "📝 Setting up environment files..."
 for service in auth-service facility-service booking-service api-gateway; do
     if [ ! -f "$service/.env" ]; then
         cp "$service/.env.example" "$service/.env" 2>/dev/null || true
-        echo -e "${GREEN}✅ Created $service/.env${NC}"
+        echo -e "${GREEN} Created $service/.env${NC}"
     else
-        echo -e "${YELLOW}⚠️  $service/.env already exists${NC}"
+        echo -e "${YELLOW}  $service/.env already exists${NC}"
     fi
 done
 
@@ -72,9 +72,9 @@ for service in "${services[@]}"; do
     IFS='|' read -r url name <<< "$service"
     response=$(curl -s -o /dev/null -w "%{http_code}" "$url/health")
     if [ "$response" == "200" ]; then
-        echo -e "${GREEN}✅ $name is healthy${NC}"
+        echo -e "${GREEN} $name is healthy${NC}"
     else
-        echo -e "${RED}❌ $name is not responding${NC}"
+        echo -e "${RED}$name is not responding${NC}"
         all_healthy=false
     fi
 done
@@ -100,6 +100,6 @@ if [ "$all_healthy" = true ]; then
     echo "🛑 To stop services:"
     echo "   docker-compose down"
 else
-    echo -e "${RED}❌ Some services failed to start. Check logs with:${NC}"
+    echo -e "${RED}Some services failed to start. Check logs with:${NC}"
     echo "   docker-compose logs"
 fi

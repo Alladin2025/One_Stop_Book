@@ -222,8 +222,8 @@ jobs:
           echo "Frontend Tests: ${{ needs.frontend-tests.result }}"
           
           if [[ "${{ needs.backend-tests.result }}" == "failure" ]] || [[ "${{ needs.frontend-tests.result }}" == "failure" ]]; then
-            echo "❌ Some tests failed"
+            echo "Some tests failed"
             exit 1
           else
-            echo "✅ All tests passed"
+            echo " All tests passed"
           fi

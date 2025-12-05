@@ -47,7 +47,7 @@ func main() {
 	// Check if admin already exists
 	var existingAdmin models.User
 	if err := db.Where("email = ?", admin.Email).First(&existingAdmin).Error; err == nil {
-		fmt.Println("✅ Admin user already exists")
+		fmt.Println(" Admin user already exists")
 	} else {
 		// Hash password
 		if err := admin.HashPassword(); err != nil {
@@ -58,7 +58,7 @@ func main() {
 		if err := db.Create(&admin).Error; err != nil {
 			log.Fatalf("Failed to create admin user: %v", err)
 		}
-		fmt.Println("✅ Admin user created successfully")
+		fmt.Println(" Admin user created successfully")
 		fmt.Println("   Email: admin@123")
 		fmt.Println("   Password: admin123")
 		fmt.Println("   Role: admin")
@@ -78,7 +78,7 @@ func main() {
 	// Check if test user already exists
 	var existingUser models.User
 	if err := db.Where("email = ?", testUser.Email).First(&existingUser).Error; err == nil {
-		fmt.Println("✅ Test user already exists")
+		fmt.Println(" Test user already exists")
 	} else {
 		// Hash password
 		if err := testUser.HashPassword(); err != nil {
@@ -89,7 +89,7 @@ func main() {
 		if err := db.Create(&testUser).Error; err != nil {
 			log.Fatalf("Failed to create test user: %v", err)
 		}
-		fmt.Println("✅ Test user created successfully")
+		fmt.Println(" Test user created successfully")
 		fmt.Println("   Email: user@test.com")
 		fmt.Println("   Password: user123")
 		fmt.Println("   Role: user")

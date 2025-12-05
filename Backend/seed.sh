@@ -9,4 +9,4 @@ cd auth-service
 # Run the seed script
 go run -ldflags="-X main.isSeed=true" main.go seed
 
-echo "✅ Database seeding completed!"
+echo " Database seeding completed!"

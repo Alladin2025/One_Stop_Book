@@ -152,13 +152,13 @@ DROP COLUMN status;
 
 ## 🎯 Post-Migration Checklist
 
-- [ ] Verify all services start without errors
-- [ ] Check that existing facilities are displayed correctly
-- [ ] Test creating a new facility with new fields
-- [ ] Test updating an existing facility
-- [ ] Verify user booking page loads facilities
-- [ ] Check that no price information is displayed anywhere
-- [ ] Test creating a booking (should work without price)
+- Verify all services start without errors
+- Check that existing facilities are displayed correctly
+- Test creating a new facility with new fields
+- Test updating an existing facility
+- Verify user booking page loads facilities
+- Check that no price information is displayed anywhere
+- Test creating a booking (should work without price)
 
 ---
 

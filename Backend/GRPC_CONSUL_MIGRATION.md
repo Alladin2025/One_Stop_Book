@@ -162,7 +162,7 @@ Each service has:
 ## API Compatibility
 
 ### Frontend Compatibility
-✅ **No changes required** - Frontend continues to use REST API
+ **No changes required** - Frontend continues to use REST API
 
 The API Gateway translates:
 ```
@@ -253,13 +253,13 @@ docker-compose logs -f consul
 - [x] gRPC dependencies added to all services
 - [x] gRPC servers implemented
 - [x] Consul registration utility created
-- [ ] Auth service updated to use Consul
-- [ ] Facility service updated to use Consul  
-- [ ] Booking service updated to use Consul
-- [ ] API Gateway updated to use gRPC clients
-- [ ] Service-to-service calls updated to gRPC
-- [ ] Integration testing completed
-- [ ] Documentation updated
+- Auth service updated to use Consul
+- Facility service updated to use Consul  
+- Booking service updated to use Consul
+- API Gateway updated to use gRPC clients
+- Service-to-service calls updated to gRPC
+- Integration testing completed
+- Documentation updated
 
 ## Next Steps
 

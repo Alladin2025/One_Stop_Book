@@ -11,7 +11,7 @@ Write-Host "[1/6] Checking prerequisites..." -ForegroundColor Yellow
 # Check if protoc is installed
 $protocVersion = protoc --version 2>$null
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "❌ Protocol Buffer compiler (protoc) not found!" -ForegroundColor Red
+    Write-Host "Protocol Buffer compiler (protoc) not found!" -ForegroundColor Red
     Write-Host "Install it from: https://github.com/protocolbuffers/protobuf/releases" -ForegroundColor Yellow
     Write-Host "Or use: choco install protoc" -ForegroundColor Yellow
     exit 1
@@ -21,7 +21,7 @@ Write-Host "✓ protoc found: $protocVersion" -ForegroundColor Green
 # Check if Go is installed
 $goVersion = go version 2>$null
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "❌ Go not found!" -ForegroundColor Red
+    Write-Host "Go not found!" -ForegroundColor Red
     exit 1
 }
 Write-Host "✓ Go found: $goVersion" -ForegroundColor Green
@@ -93,7 +93,7 @@ Write-Host ""
 Write-Host "[5/6] Building Docker images..." -ForegroundColor Yellow
 docker compose build
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "❌ Docker build failed!" -ForegroundColor Red
+    Write-Host "Docker build failed!" -ForegroundColor Red
     exit 1
 }
 Write-Host "✓ Docker images built" -ForegroundColor Green
@@ -103,7 +103,7 @@ Write-Host ""
 Write-Host "[6/6] Starting services..." -ForegroundColor Yellow
 docker compose up -d
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "❌ Failed to start services!" -ForegroundColor Red
+    Write-Host "Failed to start services!" -ForegroundColor Red
     exit 1
 }
 

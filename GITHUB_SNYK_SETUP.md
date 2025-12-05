@@ -62,24 +62,24 @@ git push origin main
 
 ### Automatic Triggers:
 
-✅ **Every push to main/develop**
+ **Every push to main/develop**
 ```powershell
 git push origin main
 # → Snyk automatically scans your code
 ```
 
-✅ **Every Pull Request**
+ **Every Pull Request**
 ```powershell
 # Create PR on GitHub
 # → Snyk checks before allowing merge
 ```
 
-✅ **Daily at 2 AM UTC** (7:30 AM IST)
+ **Daily at 2 AM UTC** (7:30 AM IST)
 ```
 # Runs automatically to catch new vulnerabilities
 ```
 
-✅ **Manual trigger anytime**
+ **Manual trigger anytime**
 ```
 # Go to Actions tab → Snyk Security Scan → Run workflow
 ```
@@ -89,24 +89,24 @@ git push origin main
 ## 📊 What Gets Tested Automatically
 
 ### 1. Frontend (React/npm)
-- ✅ package.json dependencies
-- ✅ Vulnerability detection
-- ✅ Fix recommendations
+-  package.json dependencies
+-  Vulnerability detection
+-  Fix recommendations
 
 ### 2. Backend (Go microservices)
-- ✅ auth-service go.mod
-- ✅ booking-service go.mod
-- ✅ facility-service go.mod
-- ✅ api-gateway go.mod
+-  auth-service go.mod
+-  booking-service go.mod
+-  facility-service go.mod
+-  api-gateway go.mod
 
 ### 3. Docker Containers
-- ✅ All 4 service Docker images
-- ✅ Base image vulnerabilities
-- ✅ Security best practices
+-  All 4 service Docker images
+-  Base image vulnerabilities
+-  Security best practices
 
 ### 4. Infrastructure
-- ✅ docker-compose.yml security
-- ✅ Configuration issues
+-  docker-compose.yml security
+-  Configuration issues
 
 ---
 
@@ -115,13 +115,13 @@ git push origin main
 ### On Push/PR:
 ```yaml
 # If critical/high vulnerabilities found:
-❌ Build fails
-❌ PR cannot be merged (if configured)
+Build fails
+PR cannot be merged (if configured)
 📧 Team gets notification
 
 # If only medium/low vulnerabilities:
-✅ Build passes with warnings
-⚠️ Issues logged for review
+ Build passes with warnings
+ Issues logged for review
 ```
 
 ### Current Configuration:
@@ -154,10 +154,10 @@ git push origin main
    ```
 
 4. **GitHub Actions automatically:**
-   - ✅ Runs Snyk scan
-   - ✅ Tests all components
-   - ✅ Reports to dashboard
-   - ✅ Blocks if critical issues found
+   -  Runs Snyk scan
+   -  Tests all components
+   -  Reports to dashboard
+   -  Blocks if critical issues found
 
 5. **View results**
    - GitHub: https://github.com/Alladin2025/One_Stop_Book/actions
@@ -170,14 +170,14 @@ git push origin main
 ### Email Alerts (Snyk Dashboard):
 1. Go to: https://app.snyk.io/manage/notifications
 2. Enable:
-   - ✅ Weekly summary
-   - ✅ New critical vulnerabilities
-   - ✅ Fix available alerts
+   -  Weekly summary
+   -  New critical vulnerabilities
+   -  Fix available alerts
 
 ### GitHub Notifications:
-- ✅ PR checks status
-- ✅ Action run results
-- ✅ Failure notifications
+-  PR checks status
+-  Action run results
+-  Failure notifications
 
 ---
 
@@ -251,33 +251,33 @@ jobs:
 
 ---
 
-## ✅ Verification Checklist
+##  Verification Checklist
 
 After setup, verify:
 
-- [ ] SNYK_TOKEN added to GitHub Secrets
-- [ ] Workflow file pushed to repository
-- [ ] Actions enabled in repository settings
-- [ ] First workflow run completed
-- [ ] Results visible in Actions tab
-- [ ] Projects visible on Snyk dashboard
-- [ ] Email notifications configured
+- SNYK_TOKEN added to GitHub Secrets
+- Workflow file pushed to repository
+- Actions enabled in repository settings
+- First workflow run completed
+- Results visible in Actions tab
+- Projects visible on Snyk dashboard
+- Email notifications configured
 
 ---
 
 ## 📊 Success Metrics
 
 ### After 1 Week:
-- [ ] All critical vulnerabilities fixed
-- [ ] High severity issues addressed
-- [ ] Team familiar with workflow
-- [ ] Zero security-related deployment blocks
+- All critical vulnerabilities fixed
+- High severity issues addressed
+- Team familiar with workflow
+- Zero security-related deployment blocks
 
 ### After 1 Month:
-- [ ] Automated security checks routine
-- [ ] Vulnerability trends decreasing
-- [ ] Dependency updates regular
-- [ ] Security posture improved
+- Automated security checks routine
+- Vulnerability trends decreasing
+- Dependency updates regular
+- Security posture improved
 
 ---
 
@@ -290,9 +290,9 @@ After setup, verify:
 2. Add rule for `main` branch
 
 3. Enable:
-   - ✅ Require status checks to pass
-   - ✅ Select "Snyk Security Scan"
-   - ✅ Require branches to be up to date
+   -  Require status checks to pass
+   -  Select "Snyk Security Scan"
+   -  Require branches to be up to date
 
 Now PRs **cannot be merged** if Snyk finds critical issues!
 
@@ -327,13 +327,13 @@ gh run view  # View specific run
 
 ## 🎓 Next Steps
 
-1. ✅ Complete the 3-step setup above
-2. ✅ Push a test commit to trigger workflow
-3. ✅ Review results in Actions tab
-4. ✅ Fix any critical vulnerabilities
-5. ✅ Configure notifications
-6. ✅ Add branch protection rules (optional)
-7. ✅ Train team on workflow
+1.  Complete the 3-step setup above
+2.  Push a test commit to trigger workflow
+3.  Review results in Actions tab
+4.  Fix any critical vulnerabilities
+5.  Configure notifications
+6.  Add branch protection rules (optional)
+7.  Train team on workflow
 
 ---
 

@@ -398,17 +398,17 @@ az container create \
 
 ## 🔒 Security Checklist
 
-- [ ] Change default JWT secret
-- [ ] Use strong database passwords
-- [ ] Enable HTTPS/TLS
-- [ ] Set up firewall rules
-- [ ] Enable rate limiting
-- [ ] Configure CORS properly
-- [ ] Use secrets management (Vault, AWS Secrets Manager)
-- [ ] Enable database encryption
-- [ ] Set up monitoring and alerts
-- [ ] Regular security updates
-- [ ] Backup strategy
+- Change default JWT secret
+- Use strong database passwords
+- Enable HTTPS/TLS
+- Set up firewall rules
+- Enable rate limiting
+- Configure CORS properly
+- Use secrets management (Vault, AWS Secrets Manager)
+- Enable database encryption
+- Set up monitoring and alerts
+- Regular security updates
+- Backup strategy
 
 ## 📊 Monitoring
 

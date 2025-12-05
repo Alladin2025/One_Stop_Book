@@ -10,37 +10,37 @@
 
 | Method | Endpoint | Auth Required | Role | Description |
 |--------|----------|---------------|------|-------------|
-| POST | `/auth/register` | ❌ | - | Register new user |
-| POST | `/auth/login` | ❌ | - | User login |
-| GET | `/auth/profile` | ✅ | All | Get user profile |
-| PUT | `/auth/profile` | ✅ | All | Update profile |
-| GET | `/users` | ✅ | Admin | List all users |
-| DELETE | `/users/:id` | ✅ | Admin | Delete user |
+| POST | `/auth/register` | | - | Register new user |
+| POST | `/auth/login` | | - | User login |
+| GET | `/auth/profile` |  | All | Get user profile |
+| PUT | `/auth/profile` |  | All | Update profile |
+| GET | `/users` |  | Admin | List all users |
+| DELETE | `/users/:id` |  | Admin | Delete user |
 
 ## 🏢 Facility Service
 
 | Method | Endpoint | Auth Required | Role | Description |
 |--------|----------|---------------|------|-------------|
-| GET | `/facilities` | ❌ | - | List all facilities |
-| GET | `/facilities/types` | ❌ | - | Get facility types |
-| GET | `/facilities/:id` | ❌ | - | Get facility by ID |
-| GET | `/facilities/:id/timeslots` | ❌ | - | Get time slots |
-| POST | `/facilities` | ✅ | Admin/Staff | Create facility |
-| PUT | `/facilities/:id` | ✅ | Admin/Staff | Update facility |
-| DELETE | `/facilities/:id` | ✅ | Admin/Staff | Delete facility |
+| GET | `/facilities` | | - | List all facilities |
+| GET | `/facilities/types` | | - | Get facility types |
+| GET | `/facilities/:id` | | - | Get facility by ID |
+| GET | `/facilities/:id/timeslots` | | - | Get time slots |
+| POST | `/facilities` |  | Admin/Staff | Create facility |
+| PUT | `/facilities/:id` |  | Admin/Staff | Update facility |
+| DELETE | `/facilities/:id` |  | Admin/Staff | Delete facility |
 
 ## 📅 Booking Service
 
 | Method | Endpoint | Auth Required | Role | Description |
 |--------|----------|---------------|------|-------------|
-| POST | `/bookings` | ✅ | All | Create booking |
-| GET | `/bookings` | ✅ | All | List bookings |
-| GET | `/bookings/history` | ✅ | All | Get user history |
-| GET | `/bookings/available-slots` | ✅ | All | Check availability |
-| GET | `/bookings/:id` | ✅ | All | Get booking by ID |
-| PUT | `/bookings/:id` | ✅ | Owner | Update booking |
-| DELETE | `/bookings/:id` | ✅ | Owner/Admin | Cancel booking |
-| PATCH | `/bookings/:id/status` | ✅ | Admin/Staff | Update status |
+| POST | `/bookings` |  | All | Create booking |
+| GET | `/bookings` |  | All | List bookings |
+| GET | `/bookings/history` |  | All | Get user history |
+| GET | `/bookings/available-slots` |  | All | Check availability |
+| GET | `/bookings/:id` |  | All | Get booking by ID |
+| PUT | `/bookings/:id` |  | Owner | Update booking |
+| DELETE | `/bookings/:id` |  | Owner/Admin | Cancel booking |
+| PATCH | `/bookings/:id/status` |  | Admin/Staff | Update status |
 
 ## 📋 Request Examples
 

@@ -10,7 +10,7 @@ Snyk is a security testing tool that scans your project for:
 
 ---
 
-## ✅ Setup Complete
+##  Setup Complete
 
 1. ✓ Snyk CLI installed globally
 2. ✓ Authenticated with Snyk account
@@ -239,7 +239,7 @@ snyk test --file=go.mod
 
 ---
 
-## ✅ Next Steps
+##  Next Steps
 
 1. **Fix Critical Issues** (Frontend node-forge)
    ```powershell
@@ -276,6 +276,6 @@ snyk test --file=go.mod
 
 ---
 
-**Current Status**: ✅ Snyk is installed and working
-**First Scan**: ✅ Completed - 11 vulnerabilities found in Frontend
+**Current Status**:  Snyk is installed and working
+**First Scan**:  Completed - 11 vulnerabilities found in Frontend
 **Action Required**: Fix critical node-forge vulnerability

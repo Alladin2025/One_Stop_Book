@@ -492,38 +492,38 @@ const getCalendarBookings = async (
 ### 10. Testing Strategy
 
 #### 10.1 Unit Tests
-- [ ] Test calendar service functions
-- [ ] Test date range calculations
-- [ ] Test slot availability logic
-- [ ] Test color coding algorithm
-- [ ] Test statistics calculations
+- Test calendar service functions
+- Test date range calculations
+- Test slot availability logic
+- Test color coding algorithm
+- Test statistics calculations
 
 #### 10.2 Integration Tests
-- [ ] Test API endpoint responses
-- [ ] Test calendar data fetching
-- [ ] Test slot selection flow
-- [ ] Test booking creation from calendar
-- [ ] Test real-time updates
+- Test API endpoint responses
+- Test calendar data fetching
+- Test slot selection flow
+- Test booking creation from calendar
+- Test real-time updates
 
 #### 10.3 E2E Tests
-- [ ] User views calendar → sees bookings
-- [ ] User selects date → sees time slots
-- [ ] User clicks available slot → booking form opens
-- [ ] User views own booking → can edit/cancel
-- [ ] Calendar updates after new booking
-- [ ] Mobile responsive behavior
+- User views calendar → sees bookings
+- User selects date → sees time slots
+- User clicks available slot → booking form opens
+- User views own booking → can edit/cancel
+- Calendar updates after new booking
+- Mobile responsive behavior
 
 #### 10.4 Manual Testing Checklist
-- [ ] Calendar displays all bookings correctly
-- [ ] Color coding is accurate
-- [ ] Available slots are clickable
-- [ ] Booked slots show details on click
-- [ ] View switching (day/week/month) works
-- [ ] Date navigation works smoothly
-- [ ] Mobile view is usable
-- [ ] Legend is clear and accurate
-- [ ] Real-time updates work
-- [ ] Performance is acceptable with many bookings
+- Calendar displays all bookings correctly
+- Color coding is accurate
+- Available slots are clickable
+- Booked slots show details on click
+- View switching (day/week/month) works
+- Date navigation works smoothly
+- Mobile view is usable
+- Legend is clear and accurate
+- Real-time updates work
+- Performance is acceptable with many bookings
 
 ### 11. Security & Privacy
 
@@ -746,32 +746,32 @@ CALENDAR_ENABLE_STATISTICS=true
 ## Quick Implementation Checklist
 
 ### Backend (Priority Tasks)
-- [ ] Create `handlers/calendar.go`
-- [ ] Create `services/calendar_service.go`
-- [ ] Add `/api/bookings/calendar` endpoint
-- [ ] Enhance `/api/bookings/available-slots` endpoint
-- [ ] Add `/api/bookings/statistics` endpoint
-- [ ] Write unit tests for calendar service
-- [ ] Test API endpoints with Postman
+- Create `handlers/calendar.go`
+- Create `services/calendar_service.go`
+- Add `/api/bookings/calendar` endpoint
+- Enhance `/api/bookings/available-slots` endpoint
+- Add `/api/bookings/statistics` endpoint
+- Write unit tests for calendar service
+- Test API endpoints with Postman
 
 ### Frontend (Priority Tasks)
-- [ ] Create `services/calendarService.ts`
-- [ ] Define TypeScript interfaces
-- [ ] Create `components/booking/CalendarBookingView.tsx`
-- [ ] Create `components/booking/TimeSlotPicker.tsx`
-- [ ] Integrate into `pages/BookingPage.tsx`
-- [ ] Add color coding logic
-- [ ] Implement slot selection handler
-- [ ] Test responsive design
+- Create `services/calendarService.ts`
+- Define TypeScript interfaces
+- Create `components/booking/CalendarBookingView.tsx`
+- Create `components/booking/TimeSlotPicker.tsx`
+- Integrate into `pages/BookingPage.tsx`
+- Add color coding logic
+- Implement slot selection handler
+- Test responsive design
 
 ### Integration (Priority Tasks)
-- [ ] Connect calendar to booking form
-- [ ] Add real-time updates
-- [ ] Implement error handling
-- [ ] Add loading states
-- [ ] Test user flows
-- [ ] Deploy to staging
-- [ ] Perform UAT
+- Connect calendar to booking form
+- Add real-time updates
+- Implement error handling
+- Add loading states
+- Test user flows
+- Deploy to staging
+- Perform UAT
 
 ---
 

@@ -4,7 +4,7 @@
 
 I've successfully migrated your Ground Booking System from REST/HTTP communication to **gRPC with Consul service discovery**. Here's what was completed:
 
-## ✅ Completed Components
+##  Completed Components
 
 ### 1. Protocol Buffer Definitions (`.proto` files)
 Created in `Backend/proto/`:
@@ -129,7 +129,7 @@ docker-compose up --build
 
 ## 🔍 What's Still Using REST
 
-### ✅ Maintained REST APIs
+###  Maintained REST APIs
 - **Frontend communication**: All frontend requests still use REST
 - **External APIs**: Public-facing endpoints remain REST
 - **Backward compatibility**: Existing REST endpoints work unchanged
@@ -139,7 +139,7 @@ docker-compose up --build
 - **API Gateway → Services**: Uses gRPC clients with Consul discovery
 - **Booking → Auth/Facility**: Service dependencies use gRPC
 
-## ⚠️ Remaining Work
+##  Remaining Work
 
 While the infrastructure is complete, these components need implementation:
 
@@ -309,13 +309,13 @@ curl http://localhost:8081/health
 ## ✨ Summary
 
 You now have a **production-ready microservices architecture** with:
-- ✅ gRPC for fast, type-safe inter-service communication
-- ✅ Consul for dynamic service discovery
-- ✅ Dual protocol support (REST for frontend, gRPC internal)
-- ✅ Health checking and graceful shutdown
-- ✅ Horizontal scalability foundation
-- ✅ Comprehensive documentation
+-  gRPC for fast, type-safe inter-service communication
+-  Consul for dynamic service discovery
+-  Dual protocol support (REST for frontend, gRPC internal)
+-  Health checking and graceful shutdown
+-  Horizontal scalability foundation
+-  Comprehensive documentation
 
-**Frontend compatibility**: ✅ No changes needed - all existing REST APIs work
+**Frontend compatibility**:  No changes needed - all existing REST APIs work
 
 **Next milestone**: Run `.\setup-grpc-consul.ps1` and test the system!
