@@ -19,7 +19,6 @@ const UserDashboard: React.FC = () => {
   const [recentBookings, setRecentBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
-    upcoming: 0,
     pending: 0,
     completed: 0,
     total: 0
@@ -33,10 +32,6 @@ const UserDashboard: React.FC = () => {
           const bookings = Array.isArray(result.data) ? result.data : [result.data];
           
           // Calculate stats
-          const now = new Date();
-          const upcoming = bookings.filter(b => 
-            b.status.toLowerCase() === 'confirmed' && new Date(b.date) >= now
-          ).length;
           const pending = bookings.filter(b => 
             b.status.toLowerCase() === 'pending'
           ).length;
@@ -45,7 +40,6 @@ const UserDashboard: React.FC = () => {
           ).length;
           
           setStats({
-            upcoming,
             pending,
             completed,
             total: bookings.length
@@ -78,7 +72,7 @@ const UserDashboard: React.FC = () => {
         {/* Welcome Section */}
         <div className="welcome-section">
           <div className="welcome-content">
-            <h1 className="welcome-title">Welcome back, {userName}! 👋</h1>
+            <h1 className="welcome-title">Welcome back, {userName}!</h1>
             <p className="welcome-subtitle">Here's your activity overview</p>
           </div>
           <div className="welcome-actions">
@@ -91,16 +85,6 @@ const UserDashboard: React.FC = () => {
 
         {/* Stats Cards */}
         <div className="stats-grid">
-          <div className="stat-card card-gradient-1">
-            <div className="stat-icon">
-              <i className="fas fa-calendar-alt"></i>
-            </div>
-            <div className="stat-content">
-              <div className="stat-value">{stats.upcoming}</div>
-              <div className="stat-label">Upcoming Bookings</div>
-            </div>
-          </div>
-
           <div className="stat-card card-gradient-2">
             <div className="stat-icon">
               <i className="fas fa-hourglass-half"></i>

@@ -143,6 +143,12 @@ func (h *CalendarHandler) GetEnhancedAvailableSlots(c *gin.Context) {
 		return
 	}
 
+	maxDate := today.AddDate(0, 0, 7)
+	if date.After(maxDate) {
+		utils.ErrorResponse(c, http.StatusBadRequest, "Date must be within the next 7 days")
+		return
+	}
+
 	// Get detailed slot information
 	slots, summary, err := h.CalendarService.GetDetailedAvailableSlots(uint(facilityID), date)
 	if err != nil {

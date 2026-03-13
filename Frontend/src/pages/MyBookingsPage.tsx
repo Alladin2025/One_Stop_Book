@@ -31,19 +31,10 @@ const MyBookingsPage: React.FC = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [showPenaltyModal, setShowPenaltyModal] = useState(false);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showConfirmCancelModal, setShowConfirmCancelModal] = useState(false);
   const [bookingToCancel, setBookingToCancel] = useState<number | null>(null);
   const [isProcessingCancellation, setIsProcessingCancellation] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'wallet'>('card');
-  const [paymentForm, setPaymentForm] = useState({
-    cardNumber: '',
-    cardHolder: '',
-    expiry: '',
-    cvv: '',
-    walletId: '',
-  });
 
   const loadActiveBookings = async () => {
     const result = await bookingService.getBookingHistory();
@@ -104,52 +95,37 @@ const MyBookingsPage: React.FC = () => {
     setShowPenaltyModal(true);
   };
 
-  const proceedToPayment = () => {
+  const proceedToConfirm = () => {
     setShowPenaltyModal(false);
-    setShowPaymentModal(true);
+    setShowConfirmCancelModal(true);
+  };
+
+  const proceedToPaymentGateway = async () => {
+    if (!bookingToCancel) return;
+    
+    setShowConfirmCancelModal(false);
+    setIsProcessingCancellation(true);
+    
+    try {
+      // Navigate to payment page with cancellation penalty amount
+      navigate('/payment', { 
+        state: { 
+          amount: 500,
+          bookingId: bookingToCancel,
+          type: 'cancellation_penalty'
+        } 
+      });
+    } catch (err) {
+      setError('Failed to proceed to payment');
+      setIsProcessingCancellation(false);
+    }
   };
 
   const closeCancellationFlow = () => {
     setShowPenaltyModal(false);
-    setShowPaymentModal(false);
+    setShowConfirmCancelModal(false);
     setBookingToCancel(null);
     setIsProcessingCancellation(false);
-    setPaymentMethod('card');
-    setPaymentForm({ cardNumber: '', cardHolder: '', expiry: '', cvv: '', walletId: '' });
-  };
-
-  const handleCancelWithPenalty = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!bookingToCancel) return;
-
-    if (paymentMethod === 'card') {
-      if (!paymentForm.cardNumber || !paymentForm.cardHolder || !paymentForm.expiry || !paymentForm.cvv) {
-        setError('Please complete all card details to continue.');
-        return;
-      }
-    }
-
-    if (paymentMethod === 'wallet' && !paymentForm.walletId) {
-      setError('Please enter your wallet ID to continue.');
-      return;
-    }
-
-    setIsProcessingCancellation(true);
-    setError('');
-    try {
-      const result = await bookingService.cancelBooking(bookingToCancel.toString());
-      if (result.success) {
-        await loadActiveBookings();
-        setSuccess('Cancellation completed. Nu. 500 penalty payment recorded.');
-        closeCancellationFlow();
-      } else {
-        setError(result.message || 'Failed to cancel booking');
-      }
-    } catch (err) {
-      setError('An error occurred while canceling the booking');
-    } finally {
-      setIsProcessingCancellation(false);
-    }
   };
 
   return (
@@ -174,17 +150,6 @@ const MyBookingsPage: React.FC = () => {
               </div>
               <div className="alert-content">
                 <p className="alert-message">{error}</p>
-              </div>
-            </div>
-          )}
-
-          {success && (
-            <div className="alert alert-success fade-in">
-              <div className="alert-icon">
-                <i className="fas fa-check-circle"></i>
-              </div>
-              <div className="alert-content">
-                <p className="alert-message">{success}</p>
               </div>
             </div>
           )}
@@ -260,115 +225,91 @@ const MyBookingsPage: React.FC = () => {
             <div className="booking-modal-overlay" onClick={closeCancellationFlow}>
               <div className="booking-modal-card" onClick={(e) => e.stopPropagation()}>
                 <div className="booking-modal-header">
-                  <h3>Cancellation Confirmation</h3>
+                  <h3>Cancellation Penalty Notice</h3>
                 </div>
                 <div className="booking-modal-body">
-                  <p>
-                    Canceling this booking will apply a penalty of <strong>Nu. 500</strong>.
+                  <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+                    <div style={{
+                      fontSize: '48px',
+                      marginBottom: '15px',
+                      backgroundColor: '#fee2e2',
+                      width: '80px',
+                      height: '80px',
+                      margin: '0 auto 15px',
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#dc2626'
+                    }}>
+                      ⚠️
+                    </div>
+                    <p style={{ fontSize: '24px', fontWeight: 'bold', color: '#1f2937', marginBottom: '10px' }}>
+                      Nu. 500 Penalty
+                    </p>
+                  </div>
+                  <p style={{ marginBottom: '15px', lineHeight: '1.6', color: '#4b5563' }}>
+                    Canceling this booking will apply a <strong>cancellation penalty of Nu. 500</strong>.
                   </p>
-                  <p className="booking-modal-note">
-                    This policy helps prevent excessive and unnecessary bookings.
+                  <p className="booking-modal-note" style={{ marginBottom: '0' }}>
+                    This policy helps prevent excessive and unnecessary bookings. Do you want to proceed?
                   </p>
                 </div>
                 <div className="booking-modal-footer">
                   <button className="booking-modal-btn secondary" onClick={closeCancellationFlow}>
                     No, Keep Booking
                   </button>
-                  <button className="booking-modal-btn danger" onClick={proceedToPayment}>
-                    Yes, I'm Sure
+                  <button className="booking-modal-btn danger" onClick={proceedToConfirm}>
+                    Yes, I Accept the Penalty
                   </button>
                 </div>
               </div>
             </div>
           )}
 
-          {showPaymentModal && (
+          {showConfirmCancelModal && (
             <div className="booking-modal-overlay" onClick={closeCancellationFlow}>
-              <div className="booking-modal-card booking-payment-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="booking-modal-card" onClick={(e) => e.stopPropagation()}>
                 <div className="booking-modal-header">
-                  <h3>Penalty Payment Gateway</h3>
-                  <span className="booking-payment-amount">Amount: Nu. 500</span>
+                  <h3>Confirm Cancellation</h3>
                 </div>
-
-                <form onSubmit={handleCancelWithPenalty}>
-                  <div className="booking-modal-body">
-                    <div className="booking-payment-methods">
-                      <button
-                        type="button"
-                        className={`payment-method-pill ${paymentMethod === 'card' ? 'active' : ''}`}
-                        onClick={() => setPaymentMethod('card')}
-                      >
-                        Card
-                      </button>
-                      <button
-                        type="button"
-                        className={`payment-method-pill ${paymentMethod === 'wallet' ? 'active' : ''}`}
-                        onClick={() => setPaymentMethod('wallet')}
-                      >
-                        Wallet
-                      </button>
+                <div className="booking-modal-body">
+                  <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+                    <div style={{
+                      fontSize: '48px',
+                      marginBottom: '15px',
+                      backgroundColor: '#fef3c7',
+                      width: '80px',
+                      height: '80px',
+                      margin: '0 auto 15px',
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#d97706'
+                    }}>
+                      ❓
                     </div>
-
-                    {paymentMethod === 'card' ? (
-                      <div className="booking-payment-grid">
-                        <input
-                          type="text"
-                          placeholder="Card Number"
-                          value={paymentForm.cardNumber}
-                          onChange={(e) => setPaymentForm((prev) => ({ ...prev, cardNumber: e.target.value }))}
-                          className="booking-payment-input"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Card Holder Name"
-                          value={paymentForm.cardHolder}
-                          onChange={(e) => setPaymentForm((prev) => ({ ...prev, cardHolder: e.target.value }))}
-                          className="booking-payment-input"
-                        />
-                        <input
-                          type="text"
-                          placeholder="MM/YY"
-                          value={paymentForm.expiry}
-                          onChange={(e) => setPaymentForm((prev) => ({ ...prev, expiry: e.target.value }))}
-                          className="booking-payment-input"
-                        />
-                        <input
-                          type="password"
-                          placeholder="CVV"
-                          value={paymentForm.cvv}
-                          onChange={(e) => setPaymentForm((prev) => ({ ...prev, cvv: e.target.value }))}
-                          className="booking-payment-input"
-                        />
-                      </div>
-                    ) : (
-                      <input
-                        type="text"
-                        placeholder="Wallet ID / Phone Number"
-                        value={paymentForm.walletId}
-                        onChange={(e) => setPaymentForm((prev) => ({ ...prev, walletId: e.target.value }))}
-                        className="booking-payment-input"
-                      />
-                    )}
                   </div>
-
-                  <div className="booking-modal-footer">
-                    <button
-                      type="button"
-                      className="booking-modal-btn secondary"
-                      onClick={closeCancellationFlow}
-                      disabled={isProcessingCancellation}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      className="booking-modal-btn primary"
-                      disabled={isProcessingCancellation}
-                    >
-                      {isProcessingCancellation ? 'Processing...' : 'Pay Nu. 500 & Cancel Booking'}
-                    </button>
-                  </div>
-                </form>
+                  <p style={{ marginBottom: '15px', lineHeight: '1.6', color: '#4b5563', textAlign: 'center' }}>
+                    Are you sure you want to cancel this booking?
+                  </p>
+                  <p style={{ marginBottom: '0', lineHeight: '1.6', color: '#6b7280', textAlign: 'center', fontSize: '14px' }}>
+                    You will be charged <strong>Nu. 500</strong> as the cancellation penalty and will be redirected to the payment gateway.
+                  </p>
+                </div>
+                <div className="booking-modal-footer">
+                  <button className="booking-modal-btn secondary" onClick={closeCancellationFlow}>
+                    No, Cancel This
+                  </button>
+                  <button 
+                    className="booking-modal-btn danger" 
+                    onClick={proceedToPaymentGateway}
+                    disabled={isProcessingCancellation}
+                  >
+                    {isProcessingCancellation ? 'Processing...' : 'Yes, Cancel & Pay Penalty'}
+                  </button>
+                </div>
               </div>
             </div>
           )}

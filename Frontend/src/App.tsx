@@ -11,6 +11,7 @@ import BookNowPage from './pages/BookNowPage';
 import ProfilePage from './pages/ProfilePage';
 import BrowseGroundsPage from './pages/BrowseGroundsPage';
 import GroundsPage from './pages/GroundsPage';
+import PaymentPage from './pages/PaymentPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
 import AdminFacilitiesPage from './pages/admin/AdminFacilitiesPage';
@@ -107,6 +108,14 @@ const AppContent: React.FC = () => {
           element={
             <ProtectedRoute requiredRole="user">
               <ProfilePage />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/payment" 
+          element={
+            <ProtectedRoute requiredRole="user">
+              <PaymentPage />
             </ProtectedRoute>
           } 
         />

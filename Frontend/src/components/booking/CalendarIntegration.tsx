@@ -25,16 +25,44 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
   onSlotSelect,
   onBack,
 }) => {
+  const getMaxBookableDate = (): string => {
+    const maxDate = new Date();
+    maxDate.setHours(0, 0, 0, 0);
+    maxDate.setDate(maxDate.getDate() + 7);
+    return maxDate.toISOString().split('T')[0];
+  };
+
+  const maxBookableDate = getMaxBookableDate();
+  
+  const isDateBookable = (date: string | Date): boolean => {
+    const checkDate = typeof date === 'string' ? new Date(date) : date;
+    checkDate.setHours(0, 0, 0, 0);
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const maxDate = new Date(today);
+    maxDate.setDate(maxDate.getDate() + 7);
+    
+    return checkDate >= today && checkDate <= maxDate;
+  };
+
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('');
   const [showTimeSlotPicker, setShowTimeSlotPicker] = useState<boolean>(false);
   const [selectedBookingId, setSelectedBookingId] = useState<number | null>(null);
   const [showBookingModal, setShowBookingModal] = useState<boolean>(false);
   const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false);
+  const [showDateLimitModal, setShowDateLimitModal] = useState<boolean>(false);
   const [refreshKey, setRefreshKey] = useState<number>(0);
   const [manualDate, setManualDate] = useState<string>('');
   const [manualTime, setManualTime] = useState<string>('');
   const [availableTimeSlots, setAvailableTimeSlots] = useState<string[]>([]);
+  const [bookingAlert, setBookingAlert] = useState<string>('');
+
+  const showBookingAlert = (message: string) => {
+    setBookingAlert(message);
+  };
 
   // Generate time slots based on facility opening hours (2-hour intervals)
   const generateTimeSlots = (): string[] => {
@@ -66,6 +94,11 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
 
   // Handle date selection from calendar
   const handleDateSelect = (date: string) => {
+    if (!isDateBookable(date)) {
+      setShowDateLimitModal(true);
+      return;
+    }
+
     setSelectedDate(date);
     setShowTimeSlotPicker(true);
   };
@@ -126,6 +159,13 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
       alert('Cannot book for a past date');
       return;
     }
+
+    const maxDate = new Date(today);
+    maxDate.setDate(maxDate.getDate() + 7);
+    if (selectedDateObj > maxDate) {
+      setShowDateLimitModal(true);
+      return;
+    }
     
     // Validate time is within facility hours
     if (!isTimeInFacilityHours(manualTime)) {
@@ -141,6 +181,7 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
     const endHour = startHour + 2;
     const timeSlot = `${manualTime} - ${String(endHour).padStart(2, '0')}:${minutes}`;
     
+    setBookingAlert('');
     setSelectedDate(manualDate);
     setSelectedTimeSlot(timeSlot);
     setShowConfirmModal(true);
@@ -183,7 +224,85 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
         </button>
       </div>
 
-      {/* Calendar View */}
+      {/* Booking Window Info Banner */}
+      <div className="mb-4 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-blue-800 flex items-start gap-3">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          className="mt-0.5 flex-shrink-0"
+        >
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <div>
+          <p className="text-sm font-semibold mb-1">7-Day Booking Window</p>
+          <p className="text-sm">You can only book grounds for the next 7 days. Dates beyond this period are not available.</p>
+        </div>
+      </div>
+
+      {/* Date Limit Modal */}
+      {showDateLimitModal && (
+        <div className="fixed inset-0 z-50 overflow-y-auto">
+          <div className="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            {/* Background overlay */}
+            <div
+              className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+              onClick={() => setShowDateLimitModal(false)}
+            ></div>
+
+            {/* Modal positioning */}
+            <span className="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+
+            {/* Modal content */}
+            <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-sm sm:w-full sm:p-6">
+              <div>
+                <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                  <svg
+                    className="h-6 w-6 text-red-600"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                </div>
+                <div className="mt-3 text-center sm:mt-5">
+                  <h3 className="text-lg leading-6 font-semibold text-gray-900">
+                    Booking Window Limit
+                  </h3>
+                  <div className="mt-3">
+                    <p className="text-sm text-gray-600">
+                      You have to book within the next 7 days. Dates beyond this period are not available for booking.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-5 sm:mt-6">
+                <button
+                  type="button"
+                  onClick={() => setShowDateLimitModal(false)}
+                  className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:text-sm"
+                >
+                  Understood
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Calendar */}
         <div className="lg:col-span-2">
@@ -260,9 +379,13 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
                   value={manualDate}
                   onChange={(e) => setManualDate(e.target.value)}
                   min={new Date().toISOString().split('T')[0]}
+                  max={maxBookableDate}
                   className="block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
                   required
                 />
+                <p className="text-xs text-gray-600 mt-2">
+                  Booking allowed up to 7 days from today.
+                </p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">

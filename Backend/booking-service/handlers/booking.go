@@ -6,6 +6,7 @@ import (
 	"booking-service/services"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/ground-booking/shared/utils"
@@ -32,6 +33,25 @@ type UpdateBookingRequest struct {
 
 type UpdateStatusRequest struct {
 	Status string `json:"status" binding:"required"`
+}
+
+const maxBookingAdvanceDays = 7
+
+func isDateWithinBookingWindow(dateStr string) (bool, error) {
+	bookingDate, err := time.Parse("2006-01-02", dateStr)
+	if err != nil {
+		return false, err
+	}
+
+	now := time.Now()
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	maxDate := today.AddDate(0, 0, maxBookingAdvanceDays)
+
+	if bookingDate.Before(today) || bookingDate.After(maxDate) {
+		return false, nil
+	}
+
+	return true, nil
 }
 
 // CreateBooking creates a new booking
@@ -64,7 +84,7 @@ func (h *BookingHandler) CreateBooking(c *gin.Context) {
 	if email, exists := c.Get("email"); exists {
 		userEmail = email.(string)
 	}
-	
+
 	// If not in context, fetch from Auth Service
 	if userName == "" || userEmail == "" {
 		authToken := c.GetHeader("Authorization")
@@ -80,7 +100,7 @@ func (h *BookingHandler) CreateBooking(c *gin.Context) {
 	// Get facility details - try context first (for tests), then Facility Service
 	var facilityName string
 	var facilityAvailable bool = true
-	
+
 	if fname, exists := c.Get("facility_name"); exists {
 		facilityName = fname.(string)
 		if avail, ok := c.Get("facility_available"); ok {
@@ -99,6 +119,17 @@ func (h *BookingHandler) CreateBooking(c *gin.Context) {
 
 	if !facilityAvailable {
 		utils.ErrorResponse(c, http.StatusBadRequest, "Facility is not available")
+		return
+	}
+
+	withinWindow, err := isDateWithinBookingWindow(req.Date)
+	if err != nil {
+		utils.ErrorResponse(c, http.StatusBadRequest, "Invalid date format. Use YYYY-MM-DD")
+		return
+	}
+
+	if !withinWindow {
+		utils.ErrorResponse(c, http.StatusBadRequest, "Booking date must be within the next 7 days")
 		return
 	}
 
@@ -247,6 +278,17 @@ func (h *BookingHandler) UpdateBooking(c *gin.Context) {
 
 	// Update fields
 	if req.Date != "" {
+		withinWindow, err := isDateWithinBookingWindow(req.Date)
+		if err != nil {
+			utils.ErrorResponse(c, http.StatusBadRequest, "Invalid date format. Use YYYY-MM-DD")
+			return
+		}
+
+		if !withinWindow {
+			utils.ErrorResponse(c, http.StatusBadRequest, "Booking date must be within the next 7 days")
+			return
+		}
+
 		booking.Date = req.Date
 	}
 	if req.TimeSlot != "" {
