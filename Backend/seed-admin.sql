@@ -1,6 +1,6 @@
 -- Seed Admin User
 -- Password: admin123 (hashed with bcrypt cost 10)
--- Email: admin@123
+-- Email: admin@example.com
 
 -- Note: The password hash below is for 'admin123'
 -- Generated with: bcrypt.GenerateFromPassword([]byte("admin123"), bcrypt.DefaultCost)
@@ -8,7 +8,7 @@
 INSERT INTO users (name, email, password, role, is_active, created_at, updated_at)
 VALUES (
     'System Administrator',
-    'admin@123',
+    'admin@example.com',
     '$2a$10$ZqxZ9Z5qJ5qJ5qJ5qJ5qJ.qJ5qJ5qJ5qJ5qJ5qJ5qJ5qJ5qJ5qJ5q',  -- This is a placeholder
     'admin',
     true,

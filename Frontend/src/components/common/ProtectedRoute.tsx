@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { getAuthToken } from '../../config/api';
+import { getAuthToken, API_ENDPOINTS, removeAuthToken } from '../../config/api';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -11,6 +11,7 @@ interface ProtectedRouteProps {
  * ProtectedRoute Component
  * 
  * This component ensures role-based access control:
+ * - Validates token with backend server
  * - Checks if user is authenticated (has valid token)
  * - Validates user role matches required role
  * - Redirects unauthorized users to appropriate pages
@@ -26,7 +27,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredRole 
   const [redirectPath, setRedirectPath] = useState<string>('/login');
 
   useEffect(() => {
-    const validateAccess = () => {
+    const validateAccess = async () => {
       // Check if user has authentication token
       const token = getAuthToken();
       if (!token) {
@@ -36,39 +37,76 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredRole 
         return;
       }
 
-      // Get user role from localStorage
-      const userRole = localStorage.getItem('role');
-      
-      if (!userRole) {
-        // No role found - clear auth and redirect to login
-        localStorage.clear();
+      try {
+        // Validate token with backend by calling a protected endpoint
+        const response = await fetch(API_ENDPOINTS.AUTH.PROFILE, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (!response.ok) {
+          // Token is invalid or expired
+          console.log('Token validation failed:', response.status);
+          removeAuthToken();
+          setRedirectPath('/login');
+          setIsAuthorized(false);
+          setIsValidating(false);
+          return;
+        }
+
+        // Get user data from response
+        const result = await response.json();
+        const userData = result.data;
+        
+        if (!userData || !userData.role) {
+          // Invalid response - clear auth and redirect to login
+          removeAuthToken();
+          setRedirectPath('/login');
+          setIsAuthorized(false);
+          setIsValidating(false);
+          return;
+        }
+
+        const userRole = userData.role;
+
+        // Update localStorage with fresh user data
+        localStorage.setItem('role', userRole);
+        localStorage.setItem('user_id', userData.id);
+        localStorage.setItem('user_name', userData.name);
+        localStorage.setItem('user_email', userData.email);
+
+        // If no specific role required, just check authentication
+        if (!requiredRole) {
+          setIsAuthorized(true);
+          setIsValidating(false);
+          return;
+        }
+
+        // Validate role matches required role
+        if (userRole === requiredRole) {
+          setIsAuthorized(true);
+        } else {
+          // Role mismatch - redirect to appropriate dashboard
+          if (userRole === 'admin') {
+            setRedirectPath('/admin');
+          } else {
+            setRedirectPath('/booking');
+          }
+          setIsAuthorized(false);
+        }
+
+        setIsValidating(false);
+      } catch (error) {
+        // Network error or other issues
+        console.error('Error validating token:', error);
+        removeAuthToken();
         setRedirectPath('/login');
         setIsAuthorized(false);
         setIsValidating(false);
-        return;
       }
-
-      // If no specific role required, just check authentication
-      if (!requiredRole) {
-        setIsAuthorized(true);
-        setIsValidating(false);
-        return;
-      }
-
-      // Validate role matches required role
-      if (userRole === requiredRole) {
-        setIsAuthorized(true);
-      } else {
-        // Role mismatch - redirect to appropriate dashboard
-        if (userRole === 'admin') {
-          setRedirectPath('/admin');
-        } else {
-          setRedirectPath('/booking');
-        }
-        setIsAuthorized(false);
-      }
-
-      setIsValidating(false);
     };
 
     validateAccess();

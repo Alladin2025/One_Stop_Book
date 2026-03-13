@@ -35,7 +35,6 @@ const AdminFacilitiesPage: React.FC = () => {
     name: '',
     type: 'Basketball Court',
     description: '',
-    capacity: 0,
     location: '',
     college: '',
     open_time: '09:00',
@@ -45,6 +44,19 @@ const AdminFacilitiesPage: React.FC = () => {
     is_available: true,
     status: 'Available',
   });
+  const [imagePreview, setImagePreview] = useState<string>('');
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = ev.target?.result as string;
+      setImagePreview(dataUrl);
+      setFormData(prev => ({ ...prev, image_url: dataUrl }));
+    };
+    reader.readAsDataURL(file);
+  };
 
   useEffect(() => {
     fetchFacilities();
@@ -97,7 +109,6 @@ const AdminFacilitiesPage: React.FC = () => {
       name: facility.name,
       type: facility.type,
       description: facility.description,
-      capacity: facility.capacity,
       location: facility.location,
       college: facility.college || '',
       open_time: facility.open_time || '09:00',
@@ -107,16 +118,17 @@ const AdminFacilitiesPage: React.FC = () => {
       is_available: facility.is_available,
       status: facility.status || 'Available',
     });
+    setImagePreview(facility.image_url || '');
     setShowModal(true);
   };
 
   const resetForm = () => {
     setEditingFacility(null);
+    setImagePreview('');
     setFormData({
       name: '',
       type: 'Basketball Court',
       description: '',
-      capacity: 0,
       location: '',
       college: '',
       open_time: '09:00',
@@ -329,18 +341,6 @@ const AdminFacilitiesPage: React.FC = () => {
                   </div>
 
                   <div className="admin-form-group">
-                    <label className="admin-form-label required">Capacity</label>
-                    <input
-                      type="number"
-                      value={formData.capacity}
-                      onChange={(e) => setFormData({...formData, capacity: Number.parseInt(e.target.value, 10)})}
-                      className="admin-form-input"
-                      placeholder="e.g., 20"
-                      required
-                    />
-                  </div>
-
-                  <div className="admin-form-group">
                     <label className="admin-form-label">College/Institution</label>
                     <input
                       type="text"
@@ -384,14 +384,55 @@ const AdminFacilitiesPage: React.FC = () => {
                 </div>
 
                 <div className="admin-form-group">
-                  <label className="admin-form-label">Image URL</label>
-                  <input
-                    type="text"
-                    value={formData.image_url}
-                    onChange={(e) => setFormData({...formData, image_url: e.target.value})}
-                    className="admin-form-input"
-                    placeholder="https://example.com/image.jpg"
-                  />
+                  <label className="admin-form-label">Facility Image</label>
+                  <div className="admin-image-upload-area">
+                    {imagePreview ? (
+                      <div className="admin-image-preview">
+                        <img src={imagePreview} alt="Preview" />
+                        <div className="admin-image-preview-actions">
+                          <label className="admin-image-change-btn">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                              <polyline points="17 8 12 3 7 8"/>
+                              <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                            Change
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleImageUpload}
+                              style={{ display: 'none' }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            className="admin-image-remove-btn"
+                            onClick={() => { setImagePreview(''); setFormData(prev => ({ ...prev, image_url: '' })); }}
+                          >
+                            <X size={13} /> Remove
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <label className="admin-image-upload-label">
+                        <div className="admin-image-upload-icon">
+                          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                          </svg>
+                        </div>
+                        <p className="admin-image-upload-text">Click to upload image</p>
+                        <p className="admin-image-upload-hint">PNG, JPG, WEBP up to 10MB</p>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                          style={{ display: 'none' }}
+                        />
+                      </label>
+                    )}
+                  </div>
                 </div>
 
                 <div className="admin-form-group">
@@ -403,6 +444,20 @@ const AdminFacilitiesPage: React.FC = () => {
                     placeholder="Brief description of the facility..."
                     rows={3}
                   />
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-form-label">Key Features</label>
+                  <textarea
+                    value={formData.features}
+                    onChange={(e) => setFormData({...formData, features: e.target.value})}
+                    className="admin-form-textarea"
+                    placeholder={"Enter features separated by commas or new lines\nExample:\nFloodlights for night matches\nChanging rooms\nParking available"}
+                    rows={4}
+                  />
+                  <p style={{ marginTop: '6px', fontSize: '0.75rem', color: 'var(--admin-gray-500)' }}>
+                    These features will be shown in the user Browse Ground details page.
+                  </p>
                 </div>
 
                 {editingFacility && (

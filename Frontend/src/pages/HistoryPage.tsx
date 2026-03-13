@@ -37,7 +37,37 @@ const HistoryPage: React.FC = () => {
       try {
         const result = await bookingService.getBookingHistory();
         if (result.success && result.data) {
-          setBookings(Array.isArray(result.data) ? result.data : [result.data]);
+          const allBookings = Array.isArray(result.data) ? result.data : [result.data];
+          
+          // Helper function to check if booking is in the past
+          const isPastBooking = (booking: Booking) => {
+            try {
+              const bookingDate = new Date(booking.date);
+              const now = new Date();
+              
+              // Extract end time from time_slot (format: "08:00 - 09:00")
+              const endTime = booking.time_slot.split('-')[1].trim();
+              const [hours, minutes] = endTime.split(':').map(Number);
+              
+              bookingDate.setHours(hours, minutes, 0, 0);
+              
+              return bookingDate < now;
+            } catch (e) {
+              return false;
+            }
+          };
+          
+          // Filter cancelled bookings OR past confirmed/pending bookings
+          const historyBookings = allBookings.filter(
+            (booking: Booking) => {
+              const isCancelled = booking.status.toLowerCase() === 'cancelled';
+              const isPastConfirmed = (booking.status.toLowerCase() === 'confirmed' || 
+                                      booking.status.toLowerCase() === 'pending') && 
+                                     isPastBooking(booking);
+              return isCancelled || isPastConfirmed;
+            }
+          );
+          setBookings(historyBookings);
         } else {
           setError(result.message || 'Failed to load booking history');
         }
@@ -48,25 +78,6 @@ const HistoryPage: React.FC = () => {
       }
     };    fetchBookings();
   }, []);
-
-  const handleCancel = async (bookingId: number) => {
-    if (!window.confirm('Are you sure you want to cancel this booking?')) return;
-
-    try {
-      const result = await bookingService.cancelBooking(bookingId.toString());
-      if (result.success) {
-        // Refresh bookings
-        const refreshResult = await bookingService.getBookingHistory();
-        if (refreshResult.success && refreshResult.data) {
-          setBookings(Array.isArray(refreshResult.data) ? refreshResult.data : [refreshResult.data]);
-        }
-      } else {
-        alert(result.message || 'Failed to cancel booking');
-      }
-    } catch (err) {
-      alert('An error occurred while canceling the booking');
-    }
-  };
 
   return (
     <UserLayout>
@@ -79,7 +90,7 @@ const HistoryPage: React.FC = () => {
               <i className="fas fa-history"></i>
               Booking History
             </h1>
-            <p className="section-subtitle">View and manage your past and upcoming reservations</p>
+            <p className="section-subtitle">View your past bookings and cancellations</p>
           </div>
           {/* Alerts */}
                 
@@ -104,14 +115,14 @@ const HistoryPage: React.FC = () => {
               <div className="empty-state-icon">
                 <i className="fas fa-calendar"></i>
               </div>
-              <h3 className="empty-state-title">No bookings found</h3>
-              <p className="empty-state-description">Get started by creating your first booking.</p>
+              <h3 className="empty-state-title">No booking history</h3>
+              <p className="empty-state-description">Your past bookings will appear here.</p>
               <button
-                onClick={() => navigate('/booking')}
+                onClick={() => navigate('/my-bookings')}
                 className="btn btn-primary"
               >
-                <i className="fas fa-plus-circle"></i>
-                New Booking
+                <i className="fas fa-calendar-check"></i>
+                View My Bookings
               </button>
             </div>
           ) : (
@@ -122,8 +133,6 @@ const HistoryPage: React.FC = () => {
                         <th>Facility</th>
                         <th>Date</th>
                         <th>Time Slot</th>
-                        <th>Status</th>
-                        <th style={{ textAlign: 'right' }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -136,29 +145,6 @@ const HistoryPage: React.FC = () => {
                             {new Date(booking.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
                           </td>
                           <td>{booking.time_slot}</td>
-                          <td>
-                            <span className={`booking-status ${booking.status.toLowerCase()}`}>
-                              <i className={`fas fa-${
-                                booking.status.toLowerCase() === 'confirmed' ? 'check-circle' :
-                                booking.status.toLowerCase() === 'pending' ? 'clock' :
-                                booking.status.toLowerCase() === 'cancelled' ? 'times-circle' : 'info-circle'
-                              }`}></i>
-                              {booking.status}
-                            </span>
-                          </td>
-                          <td style={{ textAlign: 'right' }}>
-                            {booking.status.toLowerCase() === 'confirmed' || booking.status.toLowerCase() === 'pending' ? (
-                              <button 
-                                onClick={() => handleCancel(booking.id)}
-                                className="action-btn cancel"
-                              >
-                                <i className="fas fa-times-circle"></i>
-                                Cancel
-                              </button>
-                            ) : (
-                              <span style={{ color: '#9ca3af' }}>N/A</span>
-                            )}
-                          </td>
                         </tr>
                       ))}
                     </tbody>

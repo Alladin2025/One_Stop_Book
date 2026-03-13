@@ -31,8 +31,10 @@ const TimeSlotPicker: React.FC<TimeSlotPickerProps> = ({
   const [summary, setSummary] = useState<any>(null);
   const [filterAvailable, setFilterAvailable] = useState<boolean>(false);
   const [useLocalSlots, setUseLocalSlots] = useState<boolean>(false);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const slotsPerPage = 8; // Number of slots to display per page
 
-  // Generate local time slots based on facility hours
+  // Generate local time slots based on facility hours (2-hour intervals)
   const generateLocalSlots = (): AvailableSlotDetail[] => {
     const openTime = facility?.open_time || '09:00';
     const closeTime = facility?.close_time || '18:00';
@@ -42,9 +44,9 @@ const TimeSlotPicker: React.FC<TimeSlotPickerProps> = ({
     
     const localSlots: AvailableSlotDetail[] = [];
     
-    for (let hour = openHour; hour < closeHour; hour++) {
+    for (let hour = openHour; hour < closeHour; hour += 2) {
       const startTime = `${String(hour).padStart(2, '0')}:00`;
-      const endTime = `${String(hour + 1).padStart(2, '0')}:00`;
+      const endTime = `${String(hour + 2).padStart(2, '0')}:00`;
       const timeSlot = `${startTime} - ${endTime}`;
       
       // Check if slot is in the past
@@ -103,9 +105,66 @@ const TimeSlotPicker: React.FC<TimeSlotPickerProps> = ({
 
   // Filter slots based on availability filter
   // ALWAYS hide booked slots - only show available or past slots to user
-  const filteredSlots = filterAvailable
+  const filterAvailableSlots = filterAvailable
     ? slots.filter((slot) => slot.is_available)
     : slots.filter((slot) => slot.is_available || isSlotInPast(selectedDate, slot.time_slot));
+
+  // Combine 1-hour slots into 2-hour slots for display
+  const combinedSlots = (): AvailableSlotDetail[] => {
+    const combined: AvailableSlotDetail[] = [];
+    
+    for (let i = 0; i < filterAvailableSlots.length; i += 2) {
+      const firstSlot = filterAvailableSlots[i];
+      const secondSlot = filterAvailableSlots[i + 1];
+      
+      if (secondSlot) {
+        // Both slots exist - combine them
+        const [startTime] = firstSlot.time_slot.split(' - ');
+        const [, endTime] = secondSlot.time_slot.split(' - ');
+        const combinedTimeSlot = `${startTime} - ${endTime}`;
+        
+        // Both slots available if both are available
+        const bothAvailable = firstSlot.is_available && secondSlot.is_available;
+        
+        combined.push({
+          time_slot: combinedTimeSlot,
+          is_available: bothAvailable,
+          status: (firstSlot.status === 'booked' || secondSlot.status === 'booked') ? 'booked' : firstSlot.status
+        });
+      } else {
+        // Only one slot left - still show it as a single hour
+        combined.push(firstSlot);
+      }
+    }
+    
+    return combined;
+  };
+
+  const filteredSlots = combinedSlots();
+
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredSlots.length / slotsPerPage);
+  const indexOfLastSlot = currentPage * slotsPerPage;
+  const indexOfFirstSlot = indexOfLastSlot - slotsPerPage;
+  const currentSlots = filteredSlots.slice(indexOfFirstSlot, indexOfLastSlot);
+
+  // Reset to page 1 when filters or date changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedDate, filterAvailable]);
+
+  // Pagination handlers
+  const handlePreviousPage = () => {
+    setCurrentPage((prev) => Math.max(prev - 1, 1));
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+  };
+
+  const handlePageClick = (pageNumber: number) => {
+    setCurrentPage(pageNumber);
+  };
 
   // Handle slot click
   const handleSlotClick = (slot: AvailableSlotDetail) => {
@@ -227,35 +286,84 @@ const TimeSlotPicker: React.FC<TimeSlotPickerProps> = ({
               <p>No time slots available for this date.</p>
             </div>
           ) : (
-            <div className="time-slots-grid">
-              {filteredSlots.map((slot) => {
-                const isPast = isSlotInPast(selectedDate, slot.time_slot);
-                const isClickable = slot.is_available && !isPast;
+            <>
+              <div className="time-slots-grid">
+                {currentSlots.map((slot) => {
+                  const isPast = isSlotInPast(selectedDate, slot.time_slot);
+                  const isClickable = slot.is_available && !isPast;
 
-                return (
-                  <div
-                    key={slot.time_slot}
-                    className={getSlotClassName(slot)}
-                    onClick={() => isClickable && handleSlotClick(slot)}
-                    style={{ cursor: isClickable ? 'pointer' : 'not-allowed' }}
-                  >
-                    <div className="slot-icon">{getStatusIcon(slot)}</div>
-                    <div className="slot-time">{formatTimeSlotDisplay(slot.time_slot)}</div>
-                    <div className="slot-status">
-                      {isPast ? (
-                        'Past'
-                      ) : slot.is_available ? (
-                        'Available'
-                      ) : slot.status === 'pending' ? (
-                        'Pending'
-                      ) : (
-                        <>Booked{slot.booked_by && <> by {slot.booked_by}</>}</>
-                      )}
+                  return (
+                    <div
+                      key={slot.time_slot}
+                      className={getSlotClassName(slot)}
+                      onClick={() => isClickable && handleSlotClick(slot)}
+                      style={{ cursor: isClickable ? 'pointer' : 'not-allowed' }}
+                    >
+                      <div className="slot-icon">{getStatusIcon(slot)}</div>
+                      <div className="slot-time">{formatTimeSlotDisplay(slot.time_slot)}</div>
+                      <div className="slot-status">
+                        {isPast ? (
+                          'Past'
+                        ) : slot.is_available ? (
+                          'Available'
+                        ) : slot.status === 'pending' ? (
+                          'Pending'
+                        ) : (
+                          <>Booked{slot.booked_by && <> by {slot.booked_by}</>}</>
+                        )}
+                      </div>
                     </div>
+                  );
+                })}
+              </div>
+
+              {/* Pagination Controls */}
+              {totalPages > 1 && (
+                <div className="picker-pagination">
+                  <button
+                    onClick={handlePreviousPage}
+                    disabled={currentPage === 1}
+                    className="pagination-btn"
+                    style={{ 
+                      opacity: currentPage === 1 ? 0.5 : 1,
+                      cursor: currentPage === 1 ? 'not-allowed' : 'pointer'
+                    }}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    Previous
+                  </button>
+
+                  <div className="pagination-numbers">
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                      <button
+                        key={pageNum}
+                        onClick={() => handlePageClick(pageNum)}
+                        className={`pagination-number ${currentPage === pageNum ? 'active' : ''}`}
+                      >
+                        {pageNum}
+                      </button>
+                    ))}
                   </div>
-                );
-              })}
-            </div>
+
+                  <button
+                    onClick={handleNextPage}
+                    disabled={currentPage === totalPages}
+                    className="pagination-btn"
+                    style={{ 
+                      opacity: currentPage === totalPages ? 0.5 : 1,
+                      cursor: currentPage === totalPages ? 'not-allowed' : 'pointer'
+                    }}
+                  >
+                    Next
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </>
       )}

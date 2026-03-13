@@ -114,11 +114,23 @@
 .admin-sidebar-logo {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--admin-spacing-md);
   font-size: 1.5rem;
   font-weight: 700;
   color: white;
   text-decoration: none;
+}
+
+.admin-sidebar-logo-img {
+  height: 70px;
+  width: auto;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.admin-sidebar-logo-img:hover {
+  transform: scale(1.05);
 }
 
 .admin-sidebar-logo-icon {
@@ -536,6 +548,114 @@
 .admin-form-textarea {
   resize: vertical;
   min-height: 100px;
+}
+
+/* Image upload */
+.admin-image-upload-area {
+  border-radius: var(--admin-radius-md);
+  overflow: hidden;
+}
+
+.admin-image-upload-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 16px;
+  border: 2px dashed var(--admin-gray-300);
+  border-radius: var(--admin-radius-md);
+  cursor: pointer;
+  background: var(--admin-gray-50);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.admin-image-upload-label:hover {
+  border-color: var(--admin-primary);
+  background: var(--admin-primary-lighter, #eef2ff);
+}
+
+.admin-image-upload-icon {
+  color: var(--admin-gray-400);
+}
+
+.admin-image-upload-label:hover .admin-image-upload-icon {
+  color: var(--admin-primary);
+}
+
+.admin-image-upload-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--admin-gray-700);
+  margin: 0;
+}
+
+.admin-image-upload-hint {
+  font-size: 0.75rem;
+  color: var(--admin-gray-400);
+  margin: 0;
+}
+
+.admin-image-preview {
+  position: relative;
+  border-radius: var(--admin-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--admin-gray-200);
+}
+
+.admin-image-preview img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-image-preview-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.admin-image-change-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(68, 103, 218, 0.88);
+  border: none;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.15s;
+}
+
+.admin-image-change-btn:hover {
+  background: rgba(58, 86, 196, 1);
+}
+
+.admin-image-remove-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(220, 38, 38, 0.85);
+  border: none;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.15s;
+}
+
+.admin-image-remove-btn:hover {
+  background: rgba(185, 28, 28, 1);
 }
 
 .admin-form-checkbox {

@@ -40,17 +40,6 @@ const BrowseGroundsPage: React.FC = () => {
   const [selectedImage, setSelectedImage] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [filters, setFilters] = useState({
-    rating: 'any',
-    amenities: [] as string[],
-    availableToday: false
-  });
-
-  // Available amenities for filtering
-  const availableAmenities = [
-    'Floodlights', 'Parking', 'Washrooms', 'Equipment Rental', 
-    'Spectator Seating', 'First Aid'
-  ];
 
   // Fetch facilities from API
   useEffect(() => {
@@ -59,10 +48,12 @@ const BrowseGroundsPage: React.FC = () => {
         setLoading(true);
         const response = await facilityService.getAllFacilities();
         if (response.success && Array.isArray(response.data)) {
-          setFacilities(response.data.map(f => ({
+          const mappedFacilities = response.data.map(f => ({
             ...f,
             id: String(f.id)
-          })));
+          }));
+          setFacilities(mappedFacilities);
+          setFilteredFacilities(mappedFacilities);
         } else {
           setError('Failed to load facilities');
         }
@@ -76,42 +67,6 @@ const BrowseGroundsPage: React.FC = () => {
 
     fetchFacilities();
   }, []);
-
-  useEffect(() => {
-    // Apply filters
-    let filtered = facilities;
-
-    // Rating filter
-    if (filters.rating !== 'any') {
-      const minRating = parseFloat(filters.rating);
-      filtered = filtered.filter(facility => (facility.rating || 0) >= minRating);
-    }
-
-    // Amenities filter
-    if (filters.amenities.length > 0) {
-      filtered = filtered.filter(facility => 
-        filters.amenities.every(amenity => 
-          facility.amenities?.includes(amenity)
-        )
-      );
-    }
-
-    // Available today filter
-    if (filters.availableToday) {
-      filtered = filtered.filter(facility => facility.is_available === true);
-    }
-
-    setFilteredFacilities(filtered);
-  }, [filters, facilities]);
-
-  const handleAmenityToggle = (amenity: string) => {
-    setFilters(prev => ({
-      ...prev,
-      amenities: prev.amenities.includes(amenity)
-        ? prev.amenities.filter(a => a !== amenity)
-        : [...prev.amenities, amenity]
-    }));
-  };
 
   const handleFacilitySelect = (facility: Facility) => {
     setSelectedFacility(facility);
@@ -292,89 +247,21 @@ const BrowseGroundsPage: React.FC = () => {
             <p className="section-subtitle">Find the perfect facility for your next game</p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            
-            {/* Filters Sidebar */}
-            <div className="lg:col-span-1">
-              <div className="bg-white rounded-lg shadow-sm p-6 sticky top-6">
-                <div className="flex items-center mb-6">
-                  <FeatherIcon icon="filter" className="h-5 w-5 mr-2" />
-                  <h2 className="text-lg font-semibold">Filters</h2>
-                </div>
-
-                {/* Rating Filter */}
-                <div className="mb-6">
-                  <h3 className="font-medium text-gray-900 mb-3">Minimum Rating</h3>
-                  <div className="space-y-2">
-                    {[
-                      { value: 'any', label: 'Any rating' },
-                      { value: '4.5', label: '4.5+ stars' },
-                      { value: '4', label: '4+ stars' },
-                      { value: '3.5', label: '3.5+ stars' }
-                    ].map((option) => (
-                      <label key={option.value} className="flex items-center">
-                        <input
-                          type="radio"
-                          name="rating"
-                          value={option.value}
-                          checked={filters.rating === option.value}
-                          onChange={(e) => setFilters(prev => ({ ...prev, rating: e.target.value }))}
-                          className="text-indigo-600 focus:ring-indigo-500 border-gray-300"
-                        />
-                        <span className="ml-2 text-sm text-gray-700">{option.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Amenities Filter */}
-                <div className="mb-6">
-                  <h3 className="font-medium text-gray-900 mb-3">Amenities</h3>
-                  <div className="space-y-2">
-                    {availableAmenities.map((amenity) => (
-                      <label key={amenity} className="flex items-center">
-                        <input
-                          type="checkbox"
-                          checked={filters.amenities.includes(amenity)}
-                          onChange={() => handleAmenityToggle(amenity)}
-                          className="text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                        />
-                        <span className="ml-2 text-sm text-gray-700">{amenity}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Availability Filter */}
-                <div>
-                  <label className="flex items-center">
-                    <input
-                      type="checkbox"
-                      checked={filters.availableToday}
-                      onChange={(e) => setFilters(prev => ({ ...prev, availableToday: e.target.checked }))}
-                      className="text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                    />
-                    <span className="ml-2 text-sm text-gray-700">Available Today</span>
-                  </label>
-                </div>
+          {/* Grounds Grid */}
+          <div>
+            {loading ? (
+              <div className="text-center py-12">
+                <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+                <p className="mt-4 text-gray-600">Loading facilities...</p>
               </div>
-            </div>
-
-            {/* Grounds Grid */}
-            <div className="lg:col-span-3">
-              {loading ? (
-                <div className="text-center py-12">
-                  <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-                  <p className="mt-4 text-gray-600">Loading facilities...</p>
-                </div>
-              ) : error ? (
-                <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-                  <p className="text-red-600">{error}</p>
-                </div>
-              ) : (
-                <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {filteredFacilities.map((facility) => (
+            ) : error ? (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+                <p className="text-red-600">{error}</p>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredFacilities.map((facility) => (
                   <div 
                     key={facility.id} 
                     className="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
@@ -451,12 +338,11 @@ const BrowseGroundsPage: React.FC = () => {
                     <div className="text-center py-12">
                       <FeatherIcon icon="search" className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                       <h3 className="text-lg font-medium text-gray-900 mb-2">No grounds found</h3>
-                      <p className="text-gray-500">Try adjusting your filters to see more results.</p>
+                      <p className="text-gray-500">No facilities are currently available.</p>
                     </div>
                   )}
                 </>
               )}
-            </div>
           </div>
         </div>
       </div>

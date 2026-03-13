@@ -13,6 +13,7 @@ interface Facility {
   type: string;
   capacity: number;
   description?: string;
+  features?: string | string[];
   location?: string;
   college?: string;
   open_time?: string;
@@ -24,12 +25,6 @@ interface Facility {
   status?: string;
   image_url?: string;
   images?: string[];
-}
-
-interface Filters {
-  rating: string;
-  amenities: string[];
-  availableToday: boolean;
 }
 
 const BookingPage: React.FC = () => {
@@ -55,11 +50,18 @@ const BookingPage: React.FC = () => {
   const [fetchLoading, setFetchLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>('');
   const [success, setSuccess] = useState<string>('');
-  const [filters, setFilters] = useState<Filters>({
-    rating: 'any',
-    amenities: [],
-    availableToday: false
-  });
+
+  const parseFeatures = (features?: string | string[]): string[] => {
+    if (!features) return [];
+    if (Array.isArray(features)) {
+      return features.map((item) => item.trim()).filter(Boolean);
+    }
+
+    return features
+      .split(/[\n,]/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  };
 
   // Fetch facilities from API
   useEffect(() => {
@@ -82,44 +84,6 @@ const BookingPage: React.FC = () => {
 
     fetchFacilities();
   }, []);
-
-  const availableAmenities = [
-    'Floodlights', 'Washrooms', 'Spectator Seating', 'Parking',
-    'Equipment Rental', 'First Aid', 'Scoreboard', 'Changing Rooms'
-  ];
-
-  // Filter facilities based on current filters
-  const filteredFacilities = facilities.filter(facility => {
-    // Rating filter
-    if (filters.rating !== 'any') {
-      const minRating = Number.parseFloat(filters.rating);
-      if (!facility.rating || facility.rating < minRating) return false;
-    }
-
-    // Amenities filter
-    if (filters.amenities.length > 0) {
-      if (!facility.amenities || 
-          !filters.amenities.every(amenity => facility.amenities!.includes(amenity))) {
-        return false;
-      }
-    }
-
-    // Available today filter
-    if (filters.availableToday && !facility.is_available) {
-      return false;
-    }
-
-    return true;
-  });
-
-  const handleAmenityToggle = (amenity: string) => {
-    setFilters(prev => ({
-      ...prev,
-      amenities: prev.amenities.includes(amenity)
-        ? prev.amenities.filter(a => a !== amenity)
-        : [...prev.amenities, amenity]
-    }));
-  };
 
   const handleFacilitySelect = (facility: Facility) => {
     setSelectedFacility(facility);
@@ -251,293 +215,219 @@ const BookingPage: React.FC = () => {
     <UserLayout>
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            
-            {/* Filters Sidebar */}
-            <div className="lg:col-span-1">
-              <div className="bg-white rounded-lg shadow-sm p-6 sticky top-6">
-                <div className="flex items-center mb-6">
-                  <FeatherIcon icon="filter" className="h-5 w-5 mr-2" />
-                  <h2 className="text-lg font-semibold">Filters</h2>
-                </div>
-
-                {/* Rating Filter */}
-                <div className="mb-6">
-                  <h3 className="font-medium text-gray-900 mb-3">Minimum Rating</h3>
-                  <div className="space-y-2">
-                    {[
-                      { value: 'any', label: 'Any rating' },
-                      { value: '4.5', label: '4.5+ stars' },
-                      { value: '4', label: '4+ stars' },
-                      { value: '3.5', label: '3.5+ stars' }
-                    ].map((option) => (
-                      <label key={option.value} className="flex items-center">
-                        <input
-                          type="radio"
-                          name="rating"
-                          value={option.value}
-                          checked={filters.rating === option.value}
-                          onChange={(e) => setFilters(prev => ({ ...prev, rating: e.target.value }))}
-                          className="text-indigo-600 focus:ring-indigo-500 border-gray-300"
-                        />
-                        <span className="ml-2 text-sm text-gray-700">{option.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Amenities Filter */}
-                <div className="mb-6">
-                  <h3 className="font-medium text-gray-900 mb-3">Amenities</h3>
-                  <div className="space-y-2">
-                    {availableAmenities.map((amenity) => (
-                      <label key={amenity} className="flex items-center">
-                        <input
-                          type="checkbox"
-                          checked={filters.amenities.includes(amenity)}
-                          onChange={() => handleAmenityToggle(amenity)}
-                          className="text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                        />
-                        <span className="ml-2 text-sm text-gray-700">{amenity}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Availability Filter */}
-                <div>
-                  <label className="flex items-center">
-                    <input
-                      type="checkbox"
-                      checked={filters.availableToday}
-                      onChange={(e) => setFilters(prev => ({ ...prev, availableToday: e.target.checked }))}
-                      className="text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                    />
-                    <span className="ml-2 text-sm text-gray-700">Available Today</span>
-                  </label>
-                </div>
-              </div>
+          
+          {/* Page Title */}
+          {!selectedFacility && (
+            <div className="mb-6">
+              <h1 className="text-3xl font-bold text-gray-900">Browse Ground</h1>
             </div>
+          )}
 
-            {/* Grounds Grid */}
-            <div className="lg:col-span-3">
-              {fetchLoading ? (
+          {/* Grounds Grid - Only show when no facility is selected */}
+          {!selectedFacility && (
+              fetchLoading ? (
                 <div className="text-center py-12">
                   <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
                   <p className="mt-4 text-gray-600">Loading facilities...</p>
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {filteredFacilities.map((facility) => (
-                  <div 
-                    key={facility.id} 
-                    className="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
-                    onClick={() => handleFacilitySelect(facility)}
-                  >
-                    <div className="relative">
-                      <img 
-                        src={facility.image_url} 
-                        alt={facility.name}
-                        className="w-full h-48 object-cover"
-                      />
-                      {!facility.is_available && (
-                        <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-                          <span className="text-white font-semibold">Currently Unavailable</span>
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div className="p-6">
-                      <div className="flex items-start justify-between mb-2">
-                        <h3 className="text-lg font-semibold text-gray-900">{facility.name}</h3>
-                        {facility.rating && (
-                          <div className="flex items-center">
-                            <FeatherIcon icon="star" className="h-4 w-4 text-green-500 mr-1" />
-                            <span className="text-sm font-semibold text-green-600">{facility.rating}</span>
-                            <span className="text-sm text-gray-500 ml-1">({facility.reviews_count})</span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+                    {facilities.map((facility) => (
+                      <div 
+                        key={facility.id} 
+                        className="group bg-white rounded-xl shadow-xl overflow-hidden hover:shadow-2xl hover:scale-105 transition-all duration-300 cursor-pointer transform"
+                        onClick={() => handleFacilitySelect(facility)}
+                      >
+                        <div className="relative h-80">
+                          <img 
+                            src={facility.image_url || '/ground.jpg'} 
+                            alt={facility.name}
+                            className="w-full h-full object-cover"
+                          />
+                          
+                          {/* Gradient Overlay */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-80"></div>
+                          
+                          {/* Content Overlay */}
+                          <div className="absolute inset-0 p-6 flex flex-col justify-end text-white">
+                            <div className="flex items-start justify-between mb-3">
+                              <h3 className="text-2xl font-bold drop-shadow-lg">{facility.name}</h3>
+                              {facility.rating && (
+                                <div className="flex items-center bg-green-500 px-3 py-1 rounded-full">
+                                  <FeatherIcon icon="star" className="h-4 w-4 mr-1" />
+                                  <span className="text-sm font-bold">{facility.rating}</span>
+                                  <span className="text-xs ml-1">({facility.reviews_count})</span>
+                                </div>
+                              )}
+                            </div>
+                            
+                            <p className="text-white text-base mb-2 drop-shadow-md">{facility.type}</p>
+                            
+                            <div className="flex items-center text-white/90 text-sm mb-4 drop-shadow-md">
+                              <div style={{ color: '#4467da' }}>
+                                <FeatherIcon icon="map-pin" className="h-4 w-4 mr-2" />
+                              </div>
+                              <span>{facility.college || 'College of Science and Technology'}</span>
+                            </div>
+                            
+                            {!facility.is_available && (
+                              <div className="bg-red-500 text-white px-4 py-2 rounded-lg font-semibold inline-block w-fit">
+                                Currently Unavailable
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
-                      
-                      <p className="text-gray-600 text-sm mb-3">{facility.location}</p>
-                      
-                      {facility.open_time && facility.close_time && (
-                        <div className="flex items-center mb-3">
-                          <FeatherIcon icon="clock" className="h-4 w-4 mr-2 text-indigo-500" />
-                          <span className="text-sm text-gray-600">
-                            {facility.open_time} - {facility.close_time}
-                          </span>
-                        </div>
-                      )}
-                      
-                      <div className="flex items-center justify-between mb-4">
-                        <span className="text-sm text-gray-500">Capacity: {facility.capacity} players</span>
-                        <div className="flex items-center">
-                          <FeatherIcon icon="users" className="h-4 w-4 mr-1 text-gray-400" />
-                          <span className="text-sm text-gray-600">{facility.capacity}</span>
                         </div>
                       </div>
-                      
-                      {facility.amenities && facility.amenities.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mb-4">
-                          {facility.amenities.slice(0, 3).map((amenity, index) => (
-                            <span
-                              key={index}
-                              className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-700"
-                            >
-                              <FeatherIcon icon="check" className="h-3 w-3 mr-1 text-green-500" />
-                              {amenity}
-                            </span>
-                          ))}
-                          {facility.amenities.length > 3 && (
-                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-700">
-                              +{facility.amenities.length - 3} more
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
                     ))}
                   </div>
                   
-                  {filteredFacilities.length === 0 && !fetchLoading && (
+                  {facilities.length === 0 && !fetchLoading && (
                     <div className="text-center py-12">
                       <FeatherIcon icon="search" className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                       <h3 className="text-lg font-medium text-gray-900 mb-2">No grounds found</h3>
-                      <p className="text-gray-500">Try adjusting your filters to see more results.</p>
+                      <p className="text-gray-500">No facilities are currently available.</p>
                     </div>
                   )}
                 </>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+              )
+          )}
 
-      {/* Facility Detail Modal */}
-      {selectedFacility && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div className="fixed inset-0 transition-opacity" aria-hidden="true" onClick={() => setSelectedFacility(null)}>
-              <div className="absolute inset-0 bg-gray-500 opacity-75"></div>
-            </div>
+          {/* Facility Details - Full Page View */}
+          {selectedFacility && (
+            <div className="animate-fade-in">
+              {/* Back Button */}
+              <div className="mb-6">
+                <button
+                  onClick={() => setSelectedFacility(null)}
+                  className="flex items-center font-medium transition-colors"
+                  style={{ color: '#4467da' }}
+                >
+                  <FeatherIcon icon="arrow-left" className="h-5 w-5 mr-2" />
+                  Back to Browse Ground
+                </button>
+              </div>
 
-            <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
-            <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
-              <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                <div className="flex items-start justify-between mb-4">
-                  <h3 className="text-2xl font-bold text-gray-900">{selectedFacility?.name || ''}</h3>
-                  <button
-                    onClick={() => setSelectedFacility(null)}
-                    className="bg-white rounded-md text-gray-400 hover:text-gray-600"
-                  >
-                    <FeatherIcon icon="x" className="h-6 w-6" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {/* Image Gallery */}
-                  <div className="space-y-4">
-                    <img
-                      src={currentImage || selectedFacility?.image_url || ''}
-                      alt={selectedFacility?.name || ''}
-                      className="w-full h-64 object-cover rounded-lg"
-                    />
-                    <div className="grid grid-cols-4 gap-2">
-                      {selectedFacility.images?.slice(0, 4).map((image: string, index: number) => (
-                        <img
-                          key={index}
-                          src={image}
-                          alt={`${selectedFacility?.name || ''} view ${index + 1}`}
-                          className={`w-full h-16 object-cover rounded cursor-pointer ${
-                            (currentImage || selectedFacility?.image_url) === image ? 'ring-2 ring-indigo-500' : ''
-                          }`}
-                          onClick={() => handleImageSwap(image)}
-                        />
-                      ))}
+              <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 p-8">
+                  {/* Left Column - Images */}
+                  <div>
+                    {/* Main Image */}
+                    <div className="mb-6">
+                      <img
+                        src={currentImage || selectedFacility.image_url || '/ground.jpg'}
+                        alt={selectedFacility.name}
+                        className="w-full h-96 object-cover rounded-lg shadow-md"
+                      />
                     </div>
                   </div>
 
-                  {/* Facility Details */}
-                  <div className="space-y-4">
-                    {selectedFacility?.rating && (
-                      <div className="flex items-center">
-                        <FeatherIcon icon="star" className="h-5 w-5 text-yellow-500 mr-1" />
-                        <span className="font-semibold text-gray-900">{selectedFacility?.rating}</span>
-                        <span className="text-gray-500 ml-1">({selectedFacility?.reviews_count} reviews)</span>
+                  {/* Right Column - Details */}
+                  <div className="space-y-6">
+                    {/* Title */}
+                    <div>
+                      <h1 className="text-3xl font-bold text-gray-900 mb-2">{selectedFacility.name}</h1>
+                      <p className="text-lg text-gray-600">{selectedFacility.type}</p>
+                    </div>
+
+                    {/* Location - College Name */}
+                    <div className="border-t border-gray-200 pt-6">
+                      <h4 className="text-lg font-bold text-gray-900 mb-3 flex items-center">
+                        <div style={{ color: '#4467da' }}>
+                          <FeatherIcon icon="map-pin" className="h-5 w-5 mr-2" />
+                        </div>
+                        Location
+                      </h4>
+                      <p className="text-base text-gray-700 font-medium">{selectedFacility.college || 'College of Science and Technology'}</p>
+                      <p className="text-sm text-gray-500 mt-1">{selectedFacility.location || 'Outdoor Sports Area'}</p>
+                    </div>
+
+                    {/* Description */}
+                    <div className="border-t border-gray-200 pt-6">
+                      <h4 className="text-lg font-bold text-gray-900 mb-3">Description</h4>
+                      <div className="space-y-3 text-base text-gray-700 leading-relaxed">
+                        <p>
+                          {selectedFacility.description || 'No description has been added for this facility yet.'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Operating Hours */}
+                    <div className="border-t border-gray-200 pt-6">
+                      <h4 className="text-lg font-bold text-gray-900 mb-3 flex items-center">
+                        <div style={{ color: '#4467da' }}>
+                          <FeatherIcon icon="clock" className="h-5 w-5 mr-2" />
+                        </div>
+                        Operating Hours
+                      </h4>
+                      <div className="bg-gray-50 rounded-lg p-5">
+                        <div className="flex justify-between items-center mb-3">
+                          <span className="text-base font-medium text-gray-600">Opening Time:</span>
+                          <span className="text-lg font-bold text-gray-900">{selectedFacility.open_time || '--'}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-base font-medium text-gray-600">Closing Time:</span>
+                          <span className="text-lg font-bold text-gray-900">{selectedFacility.close_time || '--'}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Key Features */}
+                    <div className="border-t border-gray-200 pt-6">
+                      <h4 className="text-lg font-bold text-gray-900 mb-4">Key Features</h4>
+                      {parseFeatures(selectedFacility.features).length > 0 ? (
+                        <div className="space-y-3">
+                          {parseFeatures(selectedFacility.features).map((feature, index) => (
+                            <div key={index} className="flex items-start">
+                              <span className="text-base text-gray-700">- {feature}</span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-base text-gray-500">No key features have been added yet.</p>
+                      )}
+                    </div>
+
+                    {/* Amenities/Facilities */}
+                    {selectedFacility.amenities && selectedFacility.amenities.length > 0 && (
+                      <div className="border-t border-gray-200 pt-6">
+                        <h4 className="text-lg font-bold text-gray-900 mb-4">Additional Facilities</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedFacility.amenities.map((amenity: string, index: number) => (
+                            <span
+                              key={index}
+                              className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-green-100 text-green-800"
+                            >
+                              <FeatherIcon icon="check" className="h-4 w-4 mr-1" />
+                              {amenity}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     )}
 
-                    <div className="flex items-center text-gray-600">
-                      <FeatherIcon icon="map-pin" className="h-5 w-5 mr-2" />
-                      <span>{selectedFacility?.location}</span>
-                    </div>
-
-                    <div className="flex items-center text-gray-600">
-                      <FeatherIcon icon="users" className="h-5 w-5 mr-2" />
-                      <span>Capacity: {selectedFacility?.capacity} players</span>
-                    </div>
-
-                    <div>
-                      <h4 className="font-semibold text-gray-900 mb-2">Amenities</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {selectedFacility?.amenities?.map((amenity: string, index: number) => (
-                          <span
-                            key={index}
-                            className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-green-100 text-green-800"
-                          >
-                            <FeatherIcon icon="check" className="h-4 w-4 mr-1" />
-                            {amenity}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h4 className="font-semibold text-gray-900 mb-2">Availability</h4>
-                      <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm ${
-                        selectedFacility?.is_available 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-red-100 text-red-800'
-                      }`}>
-                        <FeatherIcon 
-                          icon={selectedFacility?.is_available ? 'check-circle' : 'x-circle'} 
-                          className="h-4 w-4 mr-1" 
-                        />
-                        {selectedFacility?.is_available ? 'Available' : 'Unavailable'}
-                      </div>
+                    {/* Book Now Button */}
+                    <div className="border-t border-gray-200 pt-6">
+                      <button
+                        onClick={() => handleBookNow(selectedFacility)}
+                        disabled={!selectedFacility.is_available}
+                        className={`w-full py-3 px-6 rounded-lg font-bold text-base text-white transition-all shadow-md ${
+                          selectedFacility.is_available
+                            ? 'hover:shadow-lg cursor-pointer'
+                            : 'bg-gray-400 cursor-not-allowed'
+                        }`}
+                        style={selectedFacility.is_available ? { backgroundColor: '#4467da' } : {}}
+                      >
+                        Book Now
+                      </button>
                     </div>
                   </div>
                 </div>
               </div>
-
-              <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (selectedFacility) {
-                      handleBookNow(selectedFacility);
-                    }
-                  }}
-                  className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm"
-                >
-                  Book Now
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedFacility(null)}
-                  className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-                >
-                  Close
-                </button>
-              </div>
             </div>
-          </div>
+          )}
         </div>
-      )}
+      </div>
     </UserLayout>
   );
 };

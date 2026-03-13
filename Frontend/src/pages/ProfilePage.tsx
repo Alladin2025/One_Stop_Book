@@ -19,6 +19,8 @@ const ProfilePage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>('');
   
   const [formData, setFormData] = useState({
     name: user.name || '',
@@ -60,6 +62,42 @@ const ProfilePage: React.FC = () => {
     }));
   };
 
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        setError('Please select an image file');
+        return;
+      }
+      
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        setError('Image size should be less than 5MB');
+        return;
+      }
+
+      setSelectedFile(file);
+      setError('');
+      
+      // Create preview URL
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreviewUrl(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const convertFileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -67,9 +105,16 @@ const ProfilePage: React.FC = () => {
     setLoading(true);
 
     try {
+      let avatarUrl = formData.avatarUrl;
+      
+      // If a file is selected, convert it to base64
+      if (selectedFile) {
+        avatarUrl = await convertFileToBase64(selectedFile);
+      }
+
       const updateData = {
         name: formData.name,
-        avatar_url: formData.avatarUrl,
+        avatar_url: avatarUrl,
         bio: formData.bio,
         phone: formData.phone,
         address: formData.address,
@@ -80,9 +125,15 @@ const ProfilePage: React.FC = () => {
       if (result.success) {
         setSuccess('Profile updated successfully!');
         setIsEditing(false);
+        setSelectedFile(null);
+        setPreviewUrl('');
         
         if (result.data) {
           const userData = result.data.user || result.data;
+          // Update formData with new avatar URL
+          if (userData.avatar_url) {
+            setFormData(prev => ({ ...prev, avatarUrl: userData.avatar_url || '' }));
+          }
           console.log('Profile updated:', userData);
         }
       } else {
@@ -98,6 +149,8 @@ const ProfilePage: React.FC = () => {
   const handleCancel = () => {
     setIsEditing(false);
     setError('');
+    setSelectedFile(null);
+    setPreviewUrl('');
     setSuccess('');
   };
 
@@ -138,38 +191,37 @@ const ProfilePage: React.FC = () => {
             </div>
           )}
 
-          <div className="profile-container">
+          <div className="profile-modern-container">
             
-            {/* Profile Card */}
-            <div className="profile-card fade-in">
-              <div className="profile-avatar-container">
-                <img 
-                  src={formData.avatarUrl || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(formData.name)} 
-                  alt="Profile" 
-                  className="profile-avatar"
-                />
-                <h2 className="profile-name">{formData.name}</h2>
-                <p className="profile-email">{formData.email}</p>
+            {/* Left Side - Profile Card */}
+            <div className="profile-card-modern fade-in">
+              <div className="profile-avatar-section">
+                <div className="avatar-circle">
+                  <img 
+                    src={formData.avatarUrl || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(formData.name)} 
+                    alt="Profile" 
+                    className="avatar-image"
+                  />
+                </div>
+                <h2 className="profile-user-name">{formData.name}</h2>
+                <p className="profile-user-email">{formData.email}</p>
               </div>
               
-              {!isEditing && (
-                <div className="profile-info">
-                  <div className="profile-info-item">
-                    <i className="fas fa-phone"></i>
-                    <span>{formData.phone || 'No phone number'}</span>
-                  </div>
-                  <div className="profile-info-item">
-                    <i className="fas fa-map-marker-alt"></i>
-                    <span>{formData.address || 'No address'}</span>
-                  </div>
+              <div className="profile-quick-info">
+                <div className="quick-info-item">
+                  <i className="fas fa-phone" style={{ color: '#6366f1' }}></i>
+                  <span>{formData.phone || 'No phone number'}</span>
                 </div>
-              )}
+                <div className="quick-info-item">
+                  <i className="fas fa-map-marker-alt" style={{ color: '#6366f1' }}></i>
+                  <span>{formData.address || 'No address'}</span>
+                </div>
+              </div>
               
               {!isEditing && (
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="btn btn-primary"
-                  style={{ width: '100%', marginTop: '1.5rem' }}
+                  className="btn-edit-profile"
                 >
                   <i className="fas fa-edit"></i>
                   Edit Profile
@@ -177,12 +229,12 @@ const ProfilePage: React.FC = () => {
               )}
             </div>
 
-            {/* Profile Details */}
-            <div className="profile-details fade-in" style={{ animationDelay: '0.1s' }}>
-              <h2 className="section-title" style={{ marginBottom: '1.5rem' }}>
+            {/* Right Side - Profile Information */}
+            <div className="profile-info-panel fade-in" style={{ animationDelay: '0.1s' }}>
+              <div className="info-panel-header">
                 <i className="fas fa-info-circle"></i>
-                Profile Information
-              </h2>
+                <h2>Profile Information</h2>
+              </div>
               
               {isEditing ? (
                 <form onSubmit={handleSubmit} className="profile-form">
@@ -216,15 +268,47 @@ const ProfilePage: React.FC = () => {
                   </div>
 
                   <div className="form-group">
-                    <label htmlFor="avatarUrl" className="form-label">Avatar URL</label>
+                    <label className="form-label">Profile Picture</label>
+                    
+                    {/* Image Preview */}
+                    <div className="avatar-upload-preview">
+                      <img
+                        src={previewUrl || formData.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(formData.name)}&background=4467da&color=fff`}
+                        alt="Avatar preview"
+                        className="avatar-preview-image"
+                      />
+                    </div>
+
+                    {/* File Upload Button */}
+                    <div className="file-upload-container">
+                      <input
+                        type="file"
+                        id="avatarFile"
+                        accept="image/*"
+                        onChange={handleFileSelect}
+                        disabled={loading}
+                        className="file-input"
+                      />
+                      <label htmlFor="avatarFile" className="file-upload-label">
+                        <i className="fas fa-cloud-upload-alt"></i>
+                        {selectedFile ? selectedFile.name : 'Choose Image'}
+                      </label>
+                      <p className="file-upload-hint">Max size: 5MB. Formats: JPG, PNG, GIF</p>
+                    </div>
+
+                    {/* Or use URL */}
+                    <div className="form-divider">
+                      <span>OR</span>
+                    </div>
+
                     <input
                       type="url"
                       id="avatarUrl"
                       name="avatarUrl"
                       value={formData.avatarUrl}
                       onChange={handleInputChange}
-                      disabled={loading}
-                      placeholder="https://example.com/avatar.jpg"
+                      disabled={loading || !!selectedFile}
+                      placeholder="Enter image URL"
                       className="form-input"
                     />
                   </div>
@@ -301,30 +385,30 @@ const ProfilePage: React.FC = () => {
                   </div>
                 </form>
               ) : (
-                <div className="profile-display-info">
-                  <div className="info-item">
-                    <h3 className="info-label">Full Name</h3>
-                    <p className="info-value">{formData.name}</p>
+                <div className="profile-info-display">
+                  <div className="info-field">
+                    <label className="info-field-label">FULL NAME</label>
+                    <p className="info-field-value">{formData.name}</p>
                   </div>
                   
-                  <div className="info-item">
-                    <h3 className="info-label">Email Address</h3>
-                    <p className="info-value">{formData.email}</p>
+                  <div className="info-field">
+                    <label className="info-field-label">EMAIL ADDRESS</label>
+                    <p className="info-field-value">{formData.email}</p>
                   </div>
 
-                  <div className="info-item">
-                    <h3 className="info-label">Phone Number</h3>
-                    <p className="info-value">{formData.phone || 'Not provided'}</p>
+                  <div className="info-field">
+                    <label className="info-field-label">PHONE NUMBER</label>
+                    <p className="info-field-value">{formData.phone || 'Not provided'}</p>
                   </div>
 
-                  <div className="info-item">
-                    <h3 className="info-label">Address</h3>
-                    <p className="info-value">{formData.address || 'Not provided'}</p>
+                  <div className="info-field">
+                    <label className="info-field-label">ADDRESS</label>
+                    <p className="info-field-value">{formData.address || 'Not provided'}</p>
                   </div>
 
-                  <div className="info-item">
-                    <h3 className="info-label">Bio</h3>
-                    <p className="info-value" style={{ whiteSpace: 'pre-wrap' }}>
+                  <div className="info-field">
+                    <label className="info-field-label">BIO</label>
+                    <p className="info-field-value" style={{ whiteSpace: 'pre-wrap' }}>
                       {formData.bio || 'No bio provided'}
                     </p>
                   </div>

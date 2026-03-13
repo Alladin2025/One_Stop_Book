@@ -32,12 +32,11 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
   const [showBookingModal, setShowBookingModal] = useState<boolean>(false);
   const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false);
   const [refreshKey, setRefreshKey] = useState<number>(0);
-  const [showManualForm, setShowManualForm] = useState<boolean>(false);
   const [manualDate, setManualDate] = useState<string>('');
   const [manualTime, setManualTime] = useState<string>('');
   const [availableTimeSlots, setAvailableTimeSlots] = useState<string[]>([]);
 
-  // Generate time slots based on facility opening hours
+  // Generate time slots based on facility opening hours (2-hour intervals)
   const generateTimeSlots = (): string[] => {
     const openTime = facility?.open_time || '09:00';
     const closeTime = facility?.close_time || '18:00';
@@ -46,9 +45,9 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
     const [closeHour] = closeTime.split(':').map(Number);
     
     const slots: string[] = [];
-    for (let hour = openHour; hour < closeHour; hour++) {
+    for (let hour = openHour; hour < closeHour; hour += 2) {
       const startTime = `${String(hour).padStart(2, '0')}:00`;
-      const endTime = `${String(hour + 1).padStart(2, '0')}:00`;
+      const endTime = `${String(hour + 2).padStart(2, '0')}:00`;
       slots.push(`${startTime} - ${endTime}`);
     }
     
@@ -97,7 +96,7 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
     setSelectedTimeSlot('');
   };
 
-  // Validate if time is within facility hours
+  // Validate if time is within facility hours (for 2-hour slots)
   const isTimeInFacilityHours = (time: string): boolean => {
     const openTime = facility?.open_time || '09:00';
     const closeTime = facility?.close_time || '18:00';
@@ -106,7 +105,8 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
     const [openHour] = openTime.split(':').map(Number);
     const [closeHour] = closeTime.split(':').map(Number);
     
-    return timeHour >= openHour && timeHour < closeHour;
+    // Check if start time and end time (start + 2 hours) are within facility hours
+    return timeHour >= openHour && (timeHour + 2) <= closeHour;
   };
 
   // Handle manual booking form
@@ -135,10 +135,10 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
       return;
     }
     
-    // Calculate time slot in format "HH:MM - HH:MM"
+    // Calculate time slot in format "HH:MM - HH:MM" (2-hour slot)
     const [hours, minutes] = manualTime.split(':');
     const startHour = Number.parseInt(hours, 10);
-    const endHour = startHour + 1;
+    const endHour = startHour + 2;
     const timeSlot = `${manualTime} - ${String(endHour).padStart(2, '0')}:${minutes}`;
     
     setSelectedDate(manualDate);
@@ -199,8 +199,8 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
           />
         </div>
 
-        {/* Time Slot Picker Sidebar */}
-        <div className="lg:col-span-1">
+        {/* Time Slot Picker & Manual Booking Sidebar */}
+        <div className="lg:col-span-1 space-y-4">
           {showTimeSlotPicker && selectedDate ? (
             <div className="space-y-4">
               <TimeSlotPicker
@@ -212,72 +212,6 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
                 selectedSlot={selectedTimeSlot}
                 showAvailabilityCount={true}
               />
-              
-              {/* Manual Booking Form Fallback */}
-              <div className="bg-white rounded-lg shadow-sm p-4 border-t-2 border-indigo-500">
-                <button
-                  onClick={() => setShowManualForm(!showManualForm)}
-                  className="w-full flex items-center justify-between text-sm font-medium text-gray-700 hover:text-indigo-600"
-                >
-                  <span>Or Book Manually</span>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    className={`transform transition-transform ${showManualForm ? 'rotate-180' : ''}`}
-                  >
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </button>
-                
-                {showManualForm && (
-                  <form onSubmit={handleManualBooking} className="mt-4 space-y-3">
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Date
-                      </label>
-                      <input
-                        type="date"
-                        value={manualDate}
-                        onChange={(e) => setManualDate(e.target.value)}
-                        min={new Date().toISOString().split('T')[0]}
-                        className="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-indigo-500 focus:border-indigo-500"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Start Time (Facility Hours: {facility?.open_time || '09:00'} - {facility?.close_time || '18:00'})
-                      </label>
-                      <input
-                        type="time"
-                        value={manualTime}
-                        onChange={(e) => setManualTime(e.target.value)}
-                        min={facility?.open_time || '09:00'}
-                        max={(() => {
-                          const closeTime = facility?.close_time || '18:00';
-                          const [hour] = closeTime.split(':').map(Number);
-                          return `${String(hour - 1).padStart(2, '0')}:00`;
-                        })()}
-                        step="3600"
-                        className="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-indigo-500 focus:border-indigo-500"
-                        required
-                      />
-                      <p className="text-xs text-gray-500 mt-1">Select hourly slots only</p>
-                    </div>
-                    <button
-                      type="submit"
-                      className="w-full px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Book This Time
-                    </button>
-                  </form>
-                )}
-              </div>
             </div>
           ) : (
             <div className="bg-white rounded-lg shadow-sm p-6">
@@ -300,71 +234,67 @@ const CalendarIntegration: React.FC<CalendarIntegrationProps> = ({
                 <h3 className="text-lg font-medium text-gray-900 mb-2">
                   Select a Date
                 </h3>
-                <p className="text-sm text-gray-600 mb-4">
+                <p className="text-sm text-gray-600">
                   Click on a date in the calendar to view available time slots
                 </p>
-                
-                {/* Alternative: Manual Booking Form */}
-                <div className="mt-6 pt-6 border-t border-gray-200">
-                  <button
-                    onClick={() => setShowManualForm(!showManualForm)}
-                    className="inline-flex items-center px-4 py-2 border border-indigo-600 text-sm font-medium rounded-md text-indigo-600 bg-white hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      className="mr-2"
-                    >
-                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                    </svg>
-                    Book Manually
-                  </button>
-                  
-                  {showManualForm && (
-                    <form onSubmit={handleManualBooking} className="mt-4 space-y-4 text-left">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Date
-                        </label>
-                        <input
-                          type="date"
-                          value={manualDate}
-                          onChange={(e) => setManualDate(e.target.value)}
-                          min={new Date().toISOString().split('T')[0]}
-                          className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Start Time
-                        </label>
-                        <input
-                          type="time"
-                          value={manualTime}
-                          onChange={(e) => setManualTime(e.target.value)}
-                          className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-                          required
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        className="w-full px-4 py-2 bg-indigo-600 text-white font-medium rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                      >
-                        Confirm Booking
-                      </button>
-                    </form>
-                  )}
-                </div>
               </div>
             </div>
           )}
+
+          {/* Manual Booking Form */}
+          <div className="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-lg shadow-md p-6 border-2 border-indigo-200">
+            <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mr-2 text-indigo-600">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+              Book Manually
+            </h3>
+            <form onSubmit={handleManualBooking} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Select Date
+                </label>
+                <input
+                  type="date"
+                  value={manualDate}
+                  onChange={(e) => setManualDate(e.target.value)}
+                  min={new Date().toISOString().split('T')[0]}
+                  className="block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Select Time (2-Hour Slot)
+                </label>
+                <input
+                  type="time"
+                  value={manualTime}
+                  onChange={(e) => setManualTime(e.target.value)}
+                  min={facility?.open_time || '09:00'}
+                  max={(() => {
+                    const closeTime = facility?.close_time || '18:00';
+                    const [hour] = closeTime.split(':').map(Number);
+                    return `${String(hour - 2).padStart(2, '0')}:00`;
+                  })()}
+                  step="7200"
+                  className="block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                  required
+                />
+                <p className="text-xs text-gray-600 mt-2">
+                  Facility Hours: {facility?.open_time || '09:00'} - {facility?.close_time || '18:00'} | 
+                  Example: 9:00 AM - 11:00 AM
+                </p>
+              </div>
+              <button
+                type="submit"
+                className="w-full px-4 py-3 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+              >
+                Book This Time
+              </button>
+            </form>
+          </div>
         </div>
       </div>
 

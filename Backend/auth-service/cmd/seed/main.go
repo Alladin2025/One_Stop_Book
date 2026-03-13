@@ -36,7 +36,7 @@ func main() {
 	// Create admin user
 	admin := models.User{
 		Name:     "System Administrator",
-		Email:    "admin@123",
+		Email:    "admin@example.com",
 		Password: "admin123",
 		Role:     models.RoleAdmin,
 		Phone:    "1234567890",
@@ -59,7 +59,7 @@ func main() {
 			log.Fatalf("Failed to create admin user: %v", err)
 		}
 		fmt.Println(" Admin user created successfully")
-		fmt.Println("   Email: admin@123")
+		fmt.Println("   Email: admin@example.com")
 		fmt.Println("   Password: admin123")
 		fmt.Println("   Role: admin")
 	}
@@ -97,6 +97,6 @@ func main() {
 
 	fmt.Println("\n🎉 Database seeding completed!")
 	fmt.Println("\n🔑 Login Credentials:")
-	fmt.Println("   Admin - Email: admin@123, Password: admin123")
+	fmt.Println("   Admin - Email: admin@example.com, Password: admin123")
 	fmt.Println("   User  - Email: user@test.com, Password: user123")
 }

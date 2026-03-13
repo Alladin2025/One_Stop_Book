@@ -93,7 +93,7 @@ const UserDashboard: React.FC = () => {
         <div className="stats-grid">
           <div className="stat-card card-gradient-1">
             <div className="stat-icon">
-              <i className="fas fa-calendar-check"></i>
+              <i className="fas fa-calendar-alt"></i>
             </div>
             <div className="stat-content">
               <div className="stat-value">{stats.upcoming}</div>
@@ -103,7 +103,7 @@ const UserDashboard: React.FC = () => {
 
           <div className="stat-card card-gradient-2">
             <div className="stat-icon">
-              <i className="fas fa-clock"></i>
+              <i className="fas fa-hourglass-half"></i>
             </div>
             <div className="stat-content">
               <div className="stat-value">{stats.pending}</div>
@@ -113,7 +113,7 @@ const UserDashboard: React.FC = () => {
 
           <div className="stat-card card-gradient-3">
             <div className="stat-icon">
-              <i className="fas fa-check-circle"></i>
+              <i className="fas fa-check"></i>
             </div>
             <div className="stat-content">
               <div className="stat-value">{stats.completed}</div>
@@ -123,7 +123,7 @@ const UserDashboard: React.FC = () => {
 
           <div className="stat-card card-gradient-4">
             <div className="stat-icon">
-              <i className="fas fa-chart-line"></i>
+              <i className="fas fa-clipboard-list"></i>
             </div>
             <div className="stat-content">
               <div className="stat-value">{stats.total}</div>
@@ -137,7 +137,7 @@ const UserDashboard: React.FC = () => {
           <div className="section-header">
             <div>
               <h2 className="section-title">
-                <i className="fas fa-history"></i>
+                <i className="fas fa-stream"></i>
                 Recent Activity
               </h2>
               <p className="section-subtitle">Your latest bookings</p>

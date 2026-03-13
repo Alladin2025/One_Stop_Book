@@ -6,6 +6,8 @@ import RegisterPage from './pages/RegisterPage';
 import UserDashboard from './pages/UserDashboard';
 import BookingPage from './pages/BookingPage';
 import HistoryPage from './pages/HistoryPage';
+import MyBookingsPage from './pages/MyBookingsPage';
+import BookNowPage from './pages/BookNowPage';
 import ProfilePage from './pages/ProfilePage';
 import BrowseGroundsPage from './pages/BrowseGroundsPage';
 import GroundsPage from './pages/GroundsPage';
@@ -76,6 +78,22 @@ const AppContent: React.FC = () => {
           } 
         />
         <Route path="/browse-grounds" element={<BrowseGroundsPage />} />
+        <Route 
+          path="/book-now" 
+          element={
+            <ProtectedRoute requiredRole="user">
+              <BookNowPage />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/my-bookings" 
+          element={
+            <ProtectedRoute requiredRole="user">
+              <MyBookingsPage />
+            </ProtectedRoute>
+          } 
+        />
         <Route 
           path="/history" 
           element={

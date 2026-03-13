@@ -2,9 +2,421 @@
    USER PROFILE PAGE - MODERN CLEAN DESIGN
    ========================================================================== */
 
-.profile-content {
+/* ==========================================================================
+   MODERN PROFILE LAYOUT
+   ========================================================================== */
+
+.profile-modern-container {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 2rem;
   animation: fadeIn 0.5s ease;
 }
+
+/* ==========================================================================
+   LEFT SIDE - PROFILE CARD
+   ========================================================================== */
+
+.profile-card-modern {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 2.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  height: fit-content;
+}
+
+.profile-avatar-section {
+  margin-bottom: 2rem;
+}
+
+.avatar-circle {
+  width: 140px;
+  height: 140px;
+  margin: 0 auto 1.5rem;
+  border-radius: 50%;
+  border: 4px solid #4467da;
+  padding: 4px;
+  background: #ffffff;
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-user-name {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 0.5rem;
+}
+
+.profile-user-email {
+  font-size: 1rem;
+  color: #6b7280;
+  margin-bottom: 0;
+}
+
+.profile-quick-info {
+  width: 100%;
+  padding: 1.5rem 0;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.quick-info-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+  color: #4b5563;
+  padding: 0 0.5rem;
+}
+
+.quick-info-item i {
+  font-size: 1.1rem;
+  width: 24px;
+  text-align: center;
+}
+
+.btn-edit-profile {
+  width: 100%;
+  padding: 1rem;
+  background: #4467da;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(68, 103, 218, 0.3);
+}
+
+.btn-edit-profile:hover {
+  background: #3654c5;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(68, 103, 218, 0.4);
+}
+
+/* ==========================================================================
+   RIGHT SIDE - PROFILE INFORMATION PANEL
+   ========================================================================== */
+
+.profile-info-panel {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 2.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.info-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid #f3f4f6;
+}
+
+.info-panel-header i {
+  font-size: 1.5rem;
+  color: #4467da;
+}
+
+.info-panel-header h2 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+}
+
+/* ==========================================================================
+   PROFILE INFORMATION DISPLAY
+   ========================================================================== */
+
+.profile-info-display {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.info-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.info-field-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.info-field-value {
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  color: #1f2937;
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   EDIT FORM STYLING
+   ========================================================================== */
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #374151;
+  margin: 0;
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  background: #f9fafb;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  color: #1f2937;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #4467da;
+  box-shadow: 0 0 0 3px rgba(68, 103, 218, 0.1);
+}
+
+.form-input:disabled,
+.form-textarea:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 100px;
+  font-family: 'Inter', sans-serif;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   IMAGE UPLOAD STYLING
+   ========================================================================== */
+
+.avatar-upload-preview {
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 1.5rem;
+  border-radius: 50%;
+  border: 4px solid #4467da;
+  padding: 4px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.avatar-preview-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.file-upload-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.file-input {
+  display: none;
+}
+
+.file-upload-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  background: #f9fafb;
+  border: 2px dashed #d1d5db;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.file-upload-label:hover {
+  background: #ffffff;
+  border-color: #4467da;
+  color: #4467da;
+}
+
+.file-upload-label i {
+  font-size: 1.1rem;
+}
+
+.file-upload-hint {
+  font-size: 0.8rem;
+  color: #9ca3af;
+  text-align: center;
+  margin: 0;
+}
+
+.form-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 1rem 0;
+  color: #9ca3af;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.form-divider::before,
+.form-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.form-divider span {
+  padding: 0 1rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid #f3f4f6;
+}
+
+.btn {
+  flex: 1;
+  padding: 0.875rem 1.5rem;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.btn-primary {
+  background: #4467da;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(68, 103, 218, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #3654c5;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(68, 103, 218, 0.4);
+}
+
+.btn-secondary {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .profile-modern-container {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .profile-card-modern {
+    max-width: 500px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .profile-card-modern,
+  .profile-info-panel {
+    padding: 1.5rem;
+  }
+  
+  .avatar-circle {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .profile-user-name {
+    font-size: 1.5rem;
+  }
+}
+
+/* ==========================================================================
+   OLD STYLES (KEPT FOR COMPATIBILITY)
+   ========================================================================== */
 
 /* ==========================================================================
    PROFILE HEADER

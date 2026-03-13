@@ -61,10 +61,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({
         <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
           <div className="admin-sidebar-header">
             <div className="admin-sidebar-logo">
-              <div className="admin-sidebar-logo-icon">
-                <MapPin size={24} />
-              </div>
-              <span>OneStop Admin</span>
+              <img src="/logo.png" alt="One Stop Book" className="admin-sidebar-logo-img" />
             </div>
           </div>
 

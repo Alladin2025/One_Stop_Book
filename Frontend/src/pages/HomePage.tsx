@@ -8,12 +8,11 @@ const HomePage: React.FC = () => {
   
   return (
     <>
-      {/* Modern Navigation Bar */}
-      <nav className="grounds-nav">
+      {/* Modern Navigation Bar - Transparent Overlay */}
+      <nav className="grounds-nav nav-overlay">
         <div className="nav-container">
           <div className="nav-brand" onClick={() => navigate('/')}>
-            <i className="fas fa-futbol"></i>
-            <span>One Stop Book</span>
+            <img src="/logo.png" alt="One Stop Book" className="nav-logo" />
           </div>
           
           {/* Desktop Menu */}
@@ -31,13 +30,22 @@ const HomePage: React.FC = () => {
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="landing-hero">
-        <div className="landing-hero-content">
-          <h1 className="landing-hero-title">
-            One-Stop Ground Booking System
+      {/* Hero Section with Image Background */}
+      <section className="landing-hero-with-overlay">
+        <div className="hero-image-background">
+          <img 
+            src="/wangda.jpg" 
+            alt="Sports Facilities" 
+            className="hero-bg-image"
+          />
+          <div className="hero-overlay"></div>
+        </div>
+        
+        <div className="hero-content-overlay">
+          <h1 className="landing-hero-title-overlay">
+            Ground Booking Made Easy with One Stop Book
           </h1>
-          <p className="landing-hero-subtitle">
+          <p className="landing-hero-subtitle-overlay">
             Find & book football grounds, basketball courts, and tennis courts instantly.
             Easy booking, real-time availability, and secure payments.
           </p>
@@ -51,7 +59,7 @@ const HomePage: React.FC = () => {
             </button>
             <button 
               onClick={() => navigate('/grounds')}
-              className="landing-btn landing-btn-secondary"
+              className="landing-btn landing-btn-secondary-white"
             >
               <i className="fas fa-map-marked-alt"></i>
               View Grounds
@@ -111,108 +119,6 @@ const HomePage: React.FC = () => {
               Book from anywhere, anytime with our fully responsive mobile-optimized platform.
             </p>
           </div>
-        </div>
-      </section>
-
-      {/* Available Grounds Section */}
-      <section className="landing-features">
-        <h2 className="landing-section-title">Available Grounds</h2>
-        <p className="landing-section-subtitle">
-          Browse our premium sports facilities
-        </p>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto px-4">
-          {/* Ground 1 */}
-          <div className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
-            <img 
-              src="https://images.unsplash.com/photo-1589487391730-58f20eb2c308?q=80&w=800&auto=format&fit=crop" 
-              alt="Football Ground"
-              className="w-full h-48 object-cover"
-            />
-            <div className="p-6">
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Main Football Ground</h3>
-              <p className="text-gray-600 mb-4">Professional football ground with floodlights</p>
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-sm text-gray-500">Capacity: 22 players</span>
-                <div className="flex items-center">
-                  <i className="fas fa-star text-green-500 mr-1"></i>
-                  <span className="text-sm font-semibold text-green-600">4.8</span>
-                </div>
-              </div>
-              <button 
-                onClick={() => navigate('/login')}
-                className="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-indigo-700 transition-colors"
-              >
-                <i className="fas fa-calendar mr-2"></i>
-                Login to Book
-              </button>
-            </div>
-          </div>
-
-          {/* Ground 2 */}
-          <div className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
-            <img 
-              src="https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=800&auto=format&fit=crop" 
-              alt="Basketball Court"
-              className="w-full h-48 object-cover"
-            />
-            <div className="p-6">
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Indoor Basketball Court</h3>
-              <p className="text-gray-600 mb-4">Climate-controlled indoor court</p>
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-sm text-gray-500">Capacity: 10 players</span>
-                <div className="flex items-center">
-                  <i className="fas fa-star text-green-500 mr-1"></i>
-                  <span className="text-sm font-semibold text-green-600">4.7</span>
-                </div>
-              </div>
-              <button 
-                onClick={() => navigate('/login')}
-                className="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-indigo-700 transition-colors"
-              >
-                <i className="fas fa-calendar mr-2"></i>
-                Login to Book
-              </button>
-            </div>
-          </div>
-
-          {/* Ground 3 */}
-          <div className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
-            <img 
-              src="https://images.unsplash.com/photo-1622163642998-1ea32b0bbc67?q=80&w=800&auto=format&fit=crop" 
-              alt="Tennis Court"
-              className="w-full h-48 object-cover"
-            />
-            <div className="p-6">
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Tennis Court</h3>
-              <p className="text-gray-600 mb-4">Outdoor tennis court with seating</p>
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-sm text-gray-500">Capacity: 4 players</span>
-                <div className="flex items-center">
-                  <i className="fas fa-star text-green-500 mr-1"></i>
-                  <span className="text-sm font-semibold text-green-600">4.9</span>
-                </div>
-              </div>
-              <button 
-                onClick={() => navigate('/login')}
-                className="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-indigo-700 transition-colors"
-              >
-                <i className="fas fa-calendar mr-2"></i>
-                Login to Book
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="text-center mt-12">
-          <button 
-            onClick={() => navigate('/browse-grounds')}
-            className="landing-btn landing-btn-secondary hover-lift"
-            style={{ fontSize: '1.1rem', padding: '1rem 2.5rem' }}
-          >
-            <i className="fas fa-search"></i>
-            View All Grounds
-          </button>
         </div>
       </section>
 

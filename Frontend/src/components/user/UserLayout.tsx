@@ -9,28 +9,40 @@ interface UserLayoutProps {
 const UserLayout: React.FC<UserLayoutProps> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    return localStorage.getItem('user_sidebar_collapsed') === 'true';
+  });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  
-  const userName = localStorage.getItem('user_name') || 'User';
-  const userEmail = localStorage.getItem('user_email') || '';
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   
   const menuItems = [
     { id: 'dashboard', icon: 'home', label: 'Dashboard', path: '/user-dashboard' },
     { id: 'booking', icon: 'search', label: 'Browse Ground', path: '/booking' },
+    { id: 'book-now', icon: 'calendar-plus', label: 'Book Now', path: '/book-now' },
+    { id: 'my-bookings', icon: 'calendar-check', label: 'My Bookings', path: '/my-bookings' },
     { id: 'history', icon: 'history', label: 'History', path: '/history' },
     { id: 'profile', icon: 'user', label: 'Profile', path: '/profile' }
   ];
 
   const handleLogout = () => {
-    if (window.confirm('Are you sure you want to logout?')) {
-      localStorage.clear();
-      navigate('/login');
-    }
+    setShowLogoutConfirm(true);
+  };
+
+  const handleConfirmLogout = () => {
+    localStorage.clear();
+    navigate('/login');
   };
 
   const isActive = (path: string) => {
     return location.pathname === path;
+  };
+
+  const handleSidebarToggle = () => {
+    setIsSidebarCollapsed((prev) => {
+      const nextValue = !prev;
+      localStorage.setItem('user_sidebar_collapsed', String(nextValue));
+      return nextValue;
+    });
   };
 
   // Close mobile menu on route change
@@ -50,28 +62,36 @@ const UserLayout: React.FC<UserLayoutProps> = ({ children }) => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  useEffect(() => {
+    if (!showLogoutConfirm) {
+      return undefined;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowLogoutConfirm(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showLogoutConfirm]);
+
   return (
     <div className="user-layout">
       {/* Sidebar */}
       <aside className={`user-sidebar ${isSidebarCollapsed ? 'collapsed' : ''} ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
         {/* Brand */}
         <div className="sidebar-brand">
-          <i className="fas fa-futbol brand-icon"></i>
-          <span className="brand-text">One Stop Book</span>
-        </div>
-
-        {/* User Profile Section */}
-        <div className="sidebar-user">
-          <div className="user-avatar">
-            <img 
-              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=6366f1&color=fff`} 
-              alt={userName}
-            />
-          </div>
-          <div className="user-info">
-            <div className="user-name">{userName}</div>
-            <div className="user-email">{userEmail}</div>
-          </div>
+          <button
+            type="button"
+            className="sidebar-menu-button"
+            onClick={handleSidebarToggle}
+            aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={isSidebarCollapsed ? 'Show menu labels' : 'Hide menu labels'}
+          >
+            <i className="fas fa-bars"></i>
+          </button>
         </div>
 
         {/* Navigation Menu */}
@@ -99,13 +119,6 @@ const UserLayout: React.FC<UserLayoutProps> = ({ children }) => {
           </div>
         </nav>
 
-        {/* Toggle Button */}
-        <button 
-          className="sidebar-toggle"
-          onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-        >
-          <i className={`fas fa-chevron-${isSidebarCollapsed ? 'right' : 'left'}`}></i>
-        </button>
       </aside>
 
       {/* Mobile Overlay */}
@@ -116,28 +129,50 @@ const UserLayout: React.FC<UserLayoutProps> = ({ children }) => {
         ></div>
       )}
 
+      {showLogoutConfirm && (
+        <div className="logout-modal-overlay" onClick={() => setShowLogoutConfirm(false)}>
+          <div
+            className="logout-modal"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logout-modal-title"
+          >
+            <h2 id="logout-modal-title" className="logout-modal-title">
+              Confirm Logout
+            </h2>
+            <p className="logout-modal-message">
+              You are about to sign out of your account. You will need to log in again to access your bookings and profile.
+            </p>
+            <div className="logout-modal-actions">
+              <button
+                type="button"
+                className="logout-modal-button logout-modal-button-secondary"
+                onClick={() => setShowLogoutConfirm(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="logout-modal-button logout-modal-button-primary"
+                onClick={handleConfirmLogout}
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Content Area */}
       <div className="user-main">
-        {/* Top Header */}
-        <header className="user-header">
-          <button 
-            className="mobile-menu-toggle"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            <i className="fas fa-bars"></i>
-          </button>
-
-          <div className="header-title">
-            {menuItems.find(item => isActive(item.path))?.label || 'Dashboard'}
-          </div>
-
-          <div className="header-actions">
-            <button className="header-action-btn">
-              <i className="fas fa-bell"></i>
-              <span className="notification-badge">3</span>
-            </button>
-          </div>
-        </header>
+        {/* Mobile Menu Toggle - Only for Mobile */}
+        <button 
+          className="mobile-menu-toggle-standalone"
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+        >
+          <i className="fas fa-bars"></i>
+        </button>
 
         {/* Page Content */}
         <main className="user-content">
